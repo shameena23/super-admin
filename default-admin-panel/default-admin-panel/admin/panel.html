@@ -17,16 +17,17 @@
     <div class="side-top">
       <a class="brand" href="#dashboard"><i class="bi bi-shop"></i><span data-shop-name>Shop Admin</span></a>
     </div>
-    <nav class="side-nav">
+    <!-- data-side names match Settings > Sidebar items. Dashboard and Settings have none, so they are always shown. -->
+    <nav class="side-nav side-pending">
       <a href="#dashboard"><i class="bi bi-speedometer2"></i><span>Dashboard</span></a>
-      <a href="#products"><i class="bi bi-box-seam"></i><span>Products</span></a>
-      <a href="#categories"><i class="bi bi-tags"></i><span>Categories</span></a>
-      <a href="#orders"><i class="bi bi-receipt"></i><span>Orders</span></a>
-      <a href="#inventory"><i class="bi bi-boxes"></i><span>Inventory</span></a>
-      <a href="#customers"><i class="bi bi-people"></i><span>Customers</span></a>
+      <a href="#products" data-side="products"><i class="bi bi-box-seam"></i><span>Products</span></a>
+      <a href="#categories" data-side="categories"><i class="bi bi-tags"></i><span>Categories</span></a>
+      <a href="#orders" data-side="orders"><i class="bi bi-receipt"></i><span>Orders</span></a>
+      <a href="#inventory" data-side="inventory"><i class="bi bi-boxes"></i><span>Inventory</span></a>
+      <a href="#customers" data-side="customers"><i class="bi bi-people"></i><span>Customers</span></a>
       <div class="sep" role="separator"></div>
-      <a href="#reports"><i class="bi bi-graph-up"></i><span>Reports</span></a>
-      <a href="#activity"><i class="bi bi-clock-history"></i><span>Activity</span></a>
+      <a href="#reports" data-side="reports"><i class="bi bi-graph-up"></i><span>Reports</span></a>
+      <a href="#activity" data-side="activity"><i class="bi bi-clock-history"></i><span>Activity</span></a>
       <a href="#settings"><i class="bi bi-gear"></i><span>Settings</span></a>
     </nav>
     <div class="side-foot">
@@ -534,6 +535,22 @@
               <label class="check-line"><input type="checkbox" name="recent_orders"> Recent orders</label>
             </div>
             <button class="btn btn-primary" type="submit">Save dashboard boxes</button>
+          </form>
+
+          <!-- Sidebar items: only the ticked items are shown in the sidebar. Saved per shop. Hiding deletes nothing. -->
+          <form class="card" data-validate data-api data-sidebar-form novalidate>
+            <div class="card-head"><h3>Sidebar items</h3></div>
+            <p class="muted">Tick the items to show in the sidebar. Dashboard and Settings are always shown. Hiding an item does not delete any data.</p>
+            <div class="check-grid">
+              <label class="check-line"><input type="checkbox" name="products"> Products</label>
+              <label class="check-line"><input type="checkbox" name="categories"> Categories</label>
+              <label class="check-line"><input type="checkbox" name="orders"> Orders</label>
+              <label class="check-line"><input type="checkbox" name="inventory"> Inventory</label>
+              <label class="check-line"><input type="checkbox" name="customers"> Customers</label>
+              <label class="check-line"><input type="checkbox" name="reports"> Reports</label>
+              <label class="check-line"><input type="checkbox" name="activity"> Activity</label>
+            </div>
+            <button class="btn btn-primary" type="submit">Save sidebar items</button>
           </form>
 
           <form class="card" data-validate data-api data-password-form novalidate>

@@ -241,10 +241,10 @@ body.is-loading{cursor:progress}
 /* Small buttons keep a 44px tap target on phones and touch screens */
 @media (max-width:768px),(pointer:coarse){.btn-sm{min-height:44px;min-width:44px}}
 
-/* ===== Dashboard boxes: Settings checkboxes and hidden boxes ===== */
+/* ===== Dashboard boxes and sidebar items: Settings checkboxes and hidden parts ===== */
 .check-grid{display:grid;gap:0 var(--s2);grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin:var(--s1) 0 var(--s2)}
 .check-line{display:flex;align-items:center;gap:var(--s1);min-height:44px;cursor:pointer}
 .check-line input{width:20px;height:20px;accent-color:var(--active);cursor:pointer}
-.boxes-pending [data-box]{visibility:hidden}
+.boxes-pending [data-box],.side-pending [data-side]{visibility:hidden}
 /* If Sales or Low stock is hidden, the other one takes the full width */
 @media(min-width:992px){[data-view="dashboard"] .two-col:has(>.hidden){grid-template-columns:1fr}}
