@@ -1,7 +1,8 @@
-/* ===== Settings (step B3): store profile, tax and shipping, and password =====
+/* ===== Settings (step B3): store profile, tax and shipping, dashboard boxes, and password =====
    Loads GET /api/admin/settings into the forms, then saves each form with its own request:
      PATCH /api/admin/settings/profile, PATCH /api/admin/settings/tax, POST /api/admin/settings/password
-   The three forms have data-api, so admin.js sends them here (the validsubmit event) after its checks pass.
+   The dashboard boxes use GET and PATCH /api/admin/settings/layout.
+   The four forms have data-api, so admin.js sends them here (the validsubmit event) after its checks pass.
    Runs only on panel.html with a saved admin session. */
 (function () {
   var pf = document.querySelector('[data-profile-form]'), tf = document.querySelector('[data-tax-form]'), wf = document.querySelector('[data-password-form]');
@@ -50,6 +51,35 @@
       .then(function (s) { fillTax(s); toast('Tax and shipping saved.', 'success'); })
       .catch(function () {})
       .then(function () { busy(tf, false); });
+  });
+
+  // Dashboard boxes: show only the ticked ones. The choice is saved for this shop.
+  var bf = document.querySelector('[data-boxes-form]'), dash = document.querySelector('[data-view="dashboard"]');
+  var boxesLoaded = false;
+  function applyBoxes(boxes) {
+    Object.keys(boxes).forEach(function (name) {
+      var check = bf.elements[name], box = dash.querySelector('[data-box="' + name + '"]');
+      if (check) check.checked = boxes[name];
+      if (box) box.classList.toggle('hidden', !boxes[name]);
+    });
+  }
+  function loadBoxes() {
+    busy(bf, true);                                      // no saving before the saved choice is shown
+    return apiFetch(API.settings + '/layout').then(function (s) { applyBoxes(s.boxes); boxesLoaded = true; busy(bf, false); })
+      .catch(function () {})                             // apiFetch showed the error; all boxes stay visible
+      .then(function () { dash.classList.remove('boxes-pending'); });
+  }
+  loadBoxes();
+  window.addEventListener('hashchange', function () { if (!boxesLoaded && location.hash === '#settings') loadBoxes(); });
+  bf.addEventListener('validsubmit', function () {
+    if (!boxesLoaded) return;
+    var boxes = {};
+    bf.querySelectorAll('input[type=checkbox]').forEach(function (c) { boxes[c.name] = c.checked; });
+    busy(bf, true);
+    apiFetch(API.settings + '/layout', { method: 'PATCH', body: { boxes: boxes } })
+      .then(function (s) { applyBoxes(s.boxes); toast('Dashboard boxes saved.', 'success'); })
+      .catch(function () {})
+      .then(function () { busy(bf, false); });
   });
 
   // Password: the admin's own account. The fields are cleared after a successful change.

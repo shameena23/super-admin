@@ -48,26 +48,28 @@
       <ol class="crumbs"><li>Admin</li><li data-title>Dashboard</li></ol>
 
       <!-- ===================== DASHBOARD ===================== -->
-      <section data-view="dashboard" data-title="Dashboard">
+      <!-- data-box names match Settings > Dashboard boxes. "boxes-pending" hides them until the saved choice has loaded. -->
+      <section data-view="dashboard" data-title="Dashboard" class="boxes-pending">
         <div class="page-head"><h2>Dashboard</h2>
           <a class="btn btn-primary" href="#product-form"><i class="bi bi-plus-lg"></i> Add product</a></div>
 
         <!-- Stat cards show "-" until the backend fills them -->
         <div class="grid" aria-label="Store summary">
-          <div class="card stat"><div class="label">Revenue</div><div class="value" data-stat="revenue">-</div></div>
-          <div class="card stat"><div class="label">Orders</div><div class="value" data-stat="orders">-</div></div>
-          <div class="card stat"><div class="label">Customers</div><div class="value" data-stat="customers">-</div></div>
-          <div class="card stat"><div class="label">Products</div><div class="value" data-stat="products">-</div></div>
+          <div class="card stat" data-box="revenue"><div class="label">Revenue</div><div class="value" data-stat="revenue">-</div></div>
+          <div class="card stat" data-box="orders"><div class="label">Orders</div><div class="value" data-stat="orders">-</div></div>
+          <div class="card stat" data-box="customers"><div class="label">Customers</div><div class="value" data-stat="customers">-</div></div>
+          <div class="card stat" data-box="products"><div class="label">Products</div><div class="value" data-stat="products">-</div></div>
         </div>
 
         <div class="two-col report-charts">
-          <div class="card"><div class="card-head"><h3>Sales over time</h3></div>
+          <div class="card" data-box="sales"><div class="card-head"><h3>Sales over time</h3></div>
             <div class="chart-box" data-sales-chart aria-label="Sales over time: no data yet"><div class="empty"><span class="ico"><i class="bi bi-graph-up"></i></span><h3>No data yet</h3><p>Sales will be charted here once orders come in.</p></div></div></div>
-          <div class="card"><div class="card-head"><h3>Low stock</h3></div>
+          <div class="card" data-box="low_stock"><div class="card-head"><h3>Low stock</h3></div>
             <ul class="plain-list hidden" data-lowstock-list data-state="empty" aria-label="Low stock products"></ul>
             <div class="empty" data-lowstock-empty><span class="ico"><i class="bi bi-exclamation-triangle"></i></span><h3>Nothing running low.</h3><p>Products with low stock will be listed here.</p><a class="btn" href="#products">View products</a></div></div>
         </div>
 
+        <div data-box="recent_orders">
         <h3 class="list-title">Recent orders</h3>
         <div class="table-wrap">
           <table>
@@ -76,6 +78,7 @@
           </table>
         </div>
         <div class="card empty" data-recent-empty><span class="ico"><i class="bi bi-receipt"></i></span><h3>No orders yet.</h3><p>Orders appear here once customers place them.</p><a class="btn btn-primary" href="#product-form">Add a product</a></div>
+        </div>
         <!-- Reusable rows for this view. JavaScript clones these and fills them from the backend. -->
         <template id="tpl-recent-order-row"><tr data-order-id="" data-status="">
           <td data-order-ref></td><td data-order-customer></td><td data-order-date></td><td data-order-total></td>
@@ -515,6 +518,22 @@
               <div class="field"><label for="ts-free">Free shipping above</label><input class="input" id="ts-free" name="free_shipping_min" type="number" inputmode="decimal" min="0" step="any"><span class="error-msg" aria-live="polite">Enter 0 or more.</span></div>
             </div>
             <button class="btn btn-primary" type="submit">Save tax and shipping</button>
+          </form>
+
+          <!-- Dashboard boxes: only the ticked boxes are shown on the dashboard. Saved per shop. -->
+          <form class="card" data-validate data-api data-boxes-form novalidate>
+            <div class="card-head"><h3>Dashboard boxes</h3></div>
+            <p class="muted">Tick the boxes to show on the dashboard.</p>
+            <div class="check-grid">
+              <label class="check-line"><input type="checkbox" name="revenue"> Revenue</label>
+              <label class="check-line"><input type="checkbox" name="orders"> Orders</label>
+              <label class="check-line"><input type="checkbox" name="customers"> Customers</label>
+              <label class="check-line"><input type="checkbox" name="products"> Products</label>
+              <label class="check-line"><input type="checkbox" name="sales"> Sales over time</label>
+              <label class="check-line"><input type="checkbox" name="low_stock"> Low stock</label>
+              <label class="check-line"><input type="checkbox" name="recent_orders"> Recent orders</label>
+            </div>
+            <button class="btn btn-primary" type="submit">Save dashboard boxes</button>
           </form>
 
           <form class="card" data-validate data-api data-password-form novalidate>
