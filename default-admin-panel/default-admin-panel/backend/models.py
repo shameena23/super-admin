@@ -1,4 +1,4 @@
-"""Database tables: users, categories, products, cart items, addresses, orders, cancel/return requests, reviews, store settings and the activity log. Field names match the data shapes in the frontend scripts."""
+"""Database tables: users, categories, products, cart items, addresses, orders, cancel/return requests, reviews, store settings, panel layout and the activity log. Field names match the data shapes in the frontend scripts."""
 from datetime import datetime, timezone
 from sqlalchemy import event, JSON, Boolean, Double, Float, ForeignKey, Integer, String, Text, DateTime, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship, with_loader_criteria
@@ -106,6 +106,16 @@ class StoreSettings(ShopOwned, Base):
     tax_rate: Mapped[float | None] = mapped_column(Float, nullable=True)           # percent, 0 to 100
     shipping_fee: Mapped[float | None] = mapped_column(Float, nullable=True)       # 0 or more
     free_shipping_min: Mapped[float | None] = mapped_column(Float, nullable=True)  # shipping is free at or above this subtotal
+
+
+class PanelLayout(ShopOwned, Base):
+    """Which dashboard boxes and sidebar items this shop's admin panel hides. One row per shop at most.
+    Only hidden names are stored, so a shop with no row (and every older database) shows everything."""
+    __tablename__ = "panel_layouts"
+    __table_args__ = (UniqueConstraint("shop_id", name="uq_layout_shop"),)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    hidden_boxes: Mapped[list] = mapped_column(JSON, default=list)         # dashboard box names
+    hidden_sidebar: Mapped[list] = mapped_column(JSON, default=list)       # sidebar item names
 
 
 class Address(ShopOwned, Base):

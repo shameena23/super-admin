@@ -2,17 +2,19 @@
   GET    /api/admin/settings            the store profile, tax and shipping
   PATCH  /api/admin/settings/profile    name, email, phone, address, city, state, pincode, description
   PATCH  /api/admin/settings/tax        tax_rate (0 to 100), shipping_fee (0 or more), free_shipping_min (0 or more)
+  GET    /api/admin/settings/layout     { boxes: { name: true/false }, sidebar: { name: true/false } }, true = visible
+  PATCH  /api/admin/settings/layout     the same shape; send only what changes, the rest stays as saved
   POST   /api/admin/settings/password   { current_password, password, confirm_password } for the signed-in admin
 An empty tax, fee or free-shipping box is sent as null and stored as empty."""
 import re
 from typing import Literal
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel, EmailStr, Field, field_validator
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, StrictBool, field_validator
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 from ..activity import record
 from ..database import get_db
-from ..models import StoreSettings, User
+from ..models import PanelLayout, StoreSettings, User
 from ..security import check_password, hash_password, require_roles
 from ..totals import money
 
@@ -58,6 +60,36 @@ class Tax(BaseModel):
     free_shipping_min: float | None = Field(default=None, ge=0, allow_inf_nan=False)
 
 
+class Boxes(BaseModel):
+    """One field per dashboard box."""
+    model_config = ConfigDict(extra="forbid")          # an unknown name is refused
+    revenue: StrictBool | None = None
+    orders: StrictBool | None = None
+    customers: StrictBool | None = None
+    products: StrictBool | None = None
+    sales: StrictBool | None = None
+    low_stock: StrictBool | None = None
+    recent_orders: StrictBool | None = None
+
+
+class Sidebar(BaseModel):
+    """One field per sidebar item that may be hidden. Dashboard and Settings are always visible."""
+    model_config = ConfigDict(extra="forbid")
+    products: StrictBool | None = None
+    categories: StrictBool | None = None
+    orders: StrictBool | None = None
+    inventory: StrictBool | None = None
+    customers: StrictBool | None = None
+    reports: StrictBool | None = None
+    activity: StrictBool | None = None
+
+
+class Layout(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    boxes: Boxes | None = None
+    sidebar: Sidebar | None = None
+
+
 class PasswordChange(BaseModel):
     current_password: str = Field(min_length=1, max_length=200)
     password: str = Field(min_length=8, max_length=72)
@@ -86,6 +118,24 @@ def out(s: StoreSettings) -> dict:
             "tax_rate": s.tax_rate, "shipping_fee": s.shipping_fee, "free_shipping_min": s.free_shipping_min}
 
 
+def layout_out(row: PanelLayout | None) -> dict:
+    boxes = (row.hidden_boxes or []) if row else []
+    sidebar = (row.hidden_sidebar or []) if row else []
+    return {"boxes": {name: name not in boxes for name in Boxes.model_fields},
+            "sidebar": {name: name not in sidebar for name in Sidebar.model_fields}}
+
+
+def merge_hidden(hidden: list, changes: BaseModel) -> list:
+    """The new list of hidden names after applying the true/false values that were sent."""
+    names = set(hidden)
+    for name, visible in changes.model_dump(exclude_none=True).items():
+        if visible:
+            names.discard(name)
+        else:
+            names.add(name)
+    return sorted(names)
+
+
 @router.get("")
 def get_settings(db: Session = Depends(get_db)):
     return out(get_row(db))
@@ -112,6 +162,26 @@ def save_tax(body: Tax, admin: User = Depends(require_roles("admin")), db: Sessi
     record(db, admin, "update", "Settings: tax and shipping", "Tax %s, shipping %s, free above %s" % tuple(shown))
     db.commit()
     return out(s)
+
+
+@router.get("/layout")
+def get_layout(db: Session = Depends(get_db)):
+    return layout_out(db.scalar(select(PanelLayout)))          # this shop's row, if it has one
+
+
+@router.patch("/layout")
+def save_layout(body: Layout, admin: User = Depends(require_roles("admin")), db: Session = Depends(get_db)):
+    row = db.scalar(select(PanelLayout))
+    if not row:
+        row = PanelLayout(hidden_boxes=[], hidden_sidebar=[])
+        db.add(row)
+    if body.boxes:
+        row.hidden_boxes = merge_hidden(row.hidden_boxes or [], body.boxes)
+    if body.sidebar:
+        row.hidden_sidebar = merge_hidden(row.hidden_sidebar or [], body.sidebar)
+    record(db, admin, "update", "Settings: panel layout")
+    db.commit()
+    return layout_out(row)
 
 
 @router.post("/password")
