@@ -4,9 +4,9 @@ and WebP images are stored. Names are random, so a user's file name is never use
 import uuid
 from pathlib import Path
 from fastapi import HTTPException, UploadFile
-from .config import ROOT_DIR
+from .config import BASE_DIR
 
-UPLOAD_DIR = ROOT_DIR / "uploads"
+UPLOAD_DIR = BASE_DIR / "uploads"
 PRODUCT_DIR = UPLOAD_DIR / "products"
 PRODUCT_DIR.mkdir(parents=True, exist_ok=True)
 MAX_IMAGES = 8

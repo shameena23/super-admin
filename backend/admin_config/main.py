@@ -1,11 +1,11 @@
-"""Shop Admin server. Run from the project folder:  uvicorn backend.main:app --reload
+"""Shop Admin server. Run from the super-admin folder:  uvicorn backend.admin_config.main:app --reload
 Serves the API under /api and the frontend pages from the same address, so there are no cross-site (CORS) problems."""
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
-from .config import ROOT_DIR
+from .config import FRONTEND_DIR
 from .database import init_db
 from .routes import account, activity, addresses, admin_orders, auth, cart, categories, checkout, customers, dashboard, inventory, orders, products, reports, reviews, settings, shop
 from .uploads import UPLOAD_DIR
@@ -62,4 +62,4 @@ def home():
 
 app.mount("/uploads", StaticFiles(directory=UPLOAD_DIR), name="uploads")      # product images (jpg, png, webp only)
 for folder in ("assets", "admin"):
-    app.mount("/" + folder, StaticFiles(directory=ROOT_DIR / folder, html=True), name=folder)
+    app.mount("/" + folder, StaticFiles(directory=FRONTEND_DIR / folder, html=True), name=folder)

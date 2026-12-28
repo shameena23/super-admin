@@ -12,7 +12,7 @@ from ..security import check_password, current_user, hash_password, make_token, 
 
 customer = APIRouter(prefix="/api/auth", tags=["customer auth"])
 admin = APIRouter(prefix="/api/admin/auth", tags=["admin auth"])
-STAFF_ROLES = ("admin",)        # only the admin role can use the admin panel. Make extra admins with: python -m backend.create_admin
+STAFF_ROLES = ("admin",)        # only the admin role can use the admin panel. Make extra admins with: python -m backend.admin_config.create_admin
 
 # ---- Simple login rate limit: 8 tries per minute per address + email (kept in memory) ----
 _tries: dict[str, deque] = defaultdict(deque)

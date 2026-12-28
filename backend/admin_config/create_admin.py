@@ -1,4 +1,4 @@
-"""Create a shop and its admin account.  Run from the project folder:  python -m backend.create_admin
+"""Create a shop and its admin account.  Run from the project folder:  python -m backend.admin_config.create_admin
 Asks for name, email and password (the password is not shown while you type)."""
 import getpass
 import secrets
