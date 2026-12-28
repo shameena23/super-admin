@@ -44,3 +44,17 @@ def init_db():
     if "theme_color" not in {c["name"] for c in inspect(engine).get_columns("store_settings")}:
         with engine.begin() as conn:
             conn.execute(text("ALTER TABLE store_settings ADD COLUMN theme_color VARCHAR(10) NOT NULL DEFAULT 'blue'"))
+    if "boxes_saved" not in {c["name"] for c in inspect(engine).get_columns("panel_layouts")}:
+        with engine.begin() as conn:
+            conn.execute(text("ALTER TABLE panel_layouts ADD COLUMN boxes_saved BOOLEAN"))
+    keep_saved_boxes(models.PanelLayout.__table__)
+
+
+def keep_saved_boxes(layouts):
+    """Rows from before boxes_saved existed (it is NULL there). Hidden boxes were clearly chosen by the shop.
+    A row with no hidden box but some hidden sidebar items is taken as a sidebar-only save, so it gets the defaults.
+    A row with nothing hidden at all is kept as "show every box"."""
+    with engine.begin() as conn:
+        for row in conn.execute(select(layouts).where(layouts.c.boxes_saved.is_(None))).all():
+            saved = bool(row.hidden_boxes) or not row.hidden_sidebar
+            conn.execute(layouts.update().where(layouts.c.id == row.id).values(boxes_saved=saved))

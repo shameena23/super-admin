@@ -538,7 +538,7 @@
           <!-- Dashboard boxes: only the ticked boxes are shown on the dashboard. Saved per shop. -->
           <form class="card" data-validate data-api data-boxes-form novalidate>
             <div class="card-head"><h3>Dashboard boxes</h3></div>
-            <p class="muted">Tick the boxes to show on the dashboard.</p>
+            <p class="muted">Tick the boxes to show on the dashboard. Until you save your own choice, the default for your shop type is used.</p>
             <div class="check-grid">
               <label class="check-line"><input type="checkbox" name="revenue"> Revenue</label>
               <label class="check-line"><input type="checkbox" name="orders"> Orders</label>
@@ -549,6 +549,7 @@
               <label class="check-line"><input type="checkbox" name="recent_orders"> Recent orders</label>
             </div>
             <button class="btn btn-primary" type="submit">Save dashboard boxes</button>
+            <button class="btn" type="button" data-boxes-reset>Reset to default</button>
           </form>
 
           <!-- Sidebar items: only the ticked items are shown in the sidebar. Saved per shop. Hiding deletes nothing. -->

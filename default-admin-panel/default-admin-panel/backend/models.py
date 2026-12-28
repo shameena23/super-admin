@@ -111,12 +111,14 @@ class StoreSettings(ShopOwned, Base):
 
 class PanelLayout(ShopOwned, Base):
     """Which dashboard boxes and sidebar items this shop's admin panel hides. One row per shop at most.
-    Only hidden names are stored, so a shop with no row (and every older database) shows everything."""
+    Only hidden names are stored. boxes_saved says whether the shop chose its boxes itself; until it does,
+    the dashboard shows the default boxes for its shop type. Sidebar items are all visible by default."""
     __tablename__ = "panel_layouts"
     __table_args__ = (UniqueConstraint("shop_id", name="uq_layout_shop"),)
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     hidden_boxes: Mapped[list] = mapped_column(JSON, default=list)         # dashboard box names
     hidden_sidebar: Mapped[list] = mapped_column(JSON, default=list)       # sidebar item names
+    boxes_saved: Mapped[bool] = mapped_column(Boolean, default=False, nullable=True)   # NULL only while upgrading
 
 
 class Address(ShopOwned, Base):

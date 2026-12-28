@@ -3,6 +3,7 @@
      PATCH /api/admin/settings/profile, PATCH /api/admin/settings/tax, PATCH /api/admin/settings/theme,
      POST /api/admin/settings/password
    The dashboard boxes and sidebar items use GET and PATCH /api/admin/settings/layout.
+     "Reset to default" uses POST /api/admin/settings/layout/reset-boxes.
    The six forms have data-api, so admin.js sends them here (the validsubmit event) after its checks pass.
    Runs only on panel.html with a saved admin session. */
 (function () {
@@ -42,7 +43,11 @@
     PROFILE.forEach(function (k) { body[k] = pf.elements[k].value.trim(); });
     busy(pf, true);
     apiFetch(API.settings + '/profile', { method: 'PATCH', body: body })
-      .then(function (s) { fillProfile(s); toast('Store profile saved.', 'success'); })
+      .then(function (s) {
+        var typeChanged = s.shop_type !== window.shopType;
+        fillProfile(s); toast('Store profile saved.', 'success');
+        if (typeChanged) refreshBoxes();                 // a new shop type can mean new default boxes
+      })
       .catch(function () {})                             // apiFetch showed the reason (for example a bad pincode)
       .then(function () { busy(pf, false); });
   });
@@ -85,11 +90,25 @@
       if (el) el.classList.toggle('hidden', !values[name]);
     });
   }
+  var reset = document.querySelector('[data-boxes-reset]');
+  function refreshBoxes() {
+    if (!layoutLoaded) return;                           // loadLayout will fetch the right ones
+    apiFetch(API.settings + '/layout').then(function (s) { applyGroup(groups[0], s.boxes); }).catch(function () {});
+  }
+  reset.addEventListener('click', function () {
+    var form = groups[0].form;
+    busy(form, true); reset.disabled = true;
+    apiFetch(API.settings + '/layout/reset-boxes', { method: 'POST' })
+      .then(function (s) { applyGroup(groups[0], s.boxes); toast('Dashboard boxes reset to default.', 'success'); })
+      .catch(function () {})
+      .then(function () { busy(form, false); reset.disabled = false; });
+  });
   function loadLayout() {
+    reset.disabled = true;
     groups.forEach(function (g) { busy(g.form, true); });   // no saving before the saved choice is shown
     return apiFetch(API.settings + '/layout').then(function (s) {
       groups.forEach(function (g) { applyGroup(g, s[g.key]); busy(g.form, false); });
-      layoutLoaded = true;
+      layoutLoaded = true; reset.disabled = false;
     })
       .catch(function () {})                             // apiFetch showed the error; everything stays visible
       .then(function () { dash.classList.remove('boxes-pending'); nav.classList.remove('side-pending'); });

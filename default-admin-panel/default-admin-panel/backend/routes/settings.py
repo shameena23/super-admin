@@ -5,6 +5,7 @@
   PATCH  /api/admin/settings/theme      { theme_color: blue | pink | green | purple | orange }
   GET    /api/admin/settings/layout     { boxes: { name: true/false }, sidebar: { name: true/false } }, true = visible
   PATCH  /api/admin/settings/layout     the same shape; send only what changes, the rest stays as saved
+  POST   /api/admin/settings/layout/reset-boxes   forget the saved boxes and use the shop type's default again
   POST   /api/admin/settings/password   { current_password, password, confirm_password } for the signed-in admin
 An empty tax, fee or free-shipping box is sent as null and stored as empty."""
 import re
@@ -96,6 +97,14 @@ class Layout(BaseModel):
     sidebar: Sidebar | None = None
 
 
+# The dashboard boxes shown until a shop saves its own choice. No shop type = every box.
+DEFAULT_BOXES = {
+    "electronics": ("revenue", "orders", "sales", "recent_orders"),
+    "dress": ("revenue", "orders", "customers", "products"),
+    "grocery": ("orders", "products", "low_stock", "recent_orders"),
+}
+
+
 class PasswordChange(BaseModel):
     current_password: str = Field(min_length=1, max_length=200)
     password: str = Field(min_length=8, max_length=72)
@@ -125,8 +134,17 @@ def out(s: StoreSettings) -> dict:
             "theme_color": s.theme_color}
 
 
-def layout_out(row: PanelLayout | None) -> dict:
-    boxes = (row.hidden_boxes or []) if row else []
+def hidden_boxes(db: Session, row: PanelLayout | None) -> list:
+    """The shop's saved choice if it has one, otherwise the default for its shop type."""
+    if row and row.boxes_saved:
+        return row.hidden_boxes or []
+    store = db.scalar(select(StoreSettings))
+    shown = DEFAULT_BOXES.get(store.shop_type if store else "", tuple(Boxes.model_fields))
+    return sorted(name for name in Boxes.model_fields if name not in shown)
+
+
+def layout_out(db: Session, row: PanelLayout | None) -> dict:
+    boxes = hidden_boxes(db, row)
     sidebar = (row.hidden_sidebar or []) if row else []
     return {"boxes": {name: name not in boxes for name in Boxes.model_fields},
             "sidebar": {name: name not in sidebar for name in Sidebar.model_fields}}
@@ -182,7 +200,7 @@ def save_theme(body: Theme, admin: User = Depends(require_roles("admin")), db: S
 
 @router.get("/layout")
 def get_layout(db: Session = Depends(get_db)):
-    return layout_out(db.scalar(select(PanelLayout)))          # this shop's row, if it has one
+    return layout_out(db, db.scalar(select(PanelLayout)))      # this shop's row, if it has one
 
 
 @router.patch("/layout")
@@ -192,12 +210,23 @@ def save_layout(body: Layout, admin: User = Depends(require_roles("admin")), db:
         row = PanelLayout(hidden_boxes=[], hidden_sidebar=[])
         db.add(row)
     if body.boxes:
-        row.hidden_boxes = merge_hidden(row.hidden_boxes or [], body.boxes)
+        row.hidden_boxes = merge_hidden(hidden_boxes(db, row), body.boxes)     # start from what is shown now
+        row.boxes_saved = True
     if body.sidebar:
         row.hidden_sidebar = merge_hidden(row.hidden_sidebar or [], body.sidebar)
     record(db, admin, "update", "Settings: panel layout")
     db.commit()
-    return layout_out(row)
+    return layout_out(db, row)
+
+
+@router.post("/layout/reset-boxes")
+def reset_boxes(admin: User = Depends(require_roles("admin")), db: Session = Depends(get_db)):
+    row = db.scalar(select(PanelLayout))
+    if row:
+        row.hidden_boxes, row.boxes_saved = [], False          # the sidebar choice stays
+    record(db, admin, "update", "Settings: dashboard boxes reset to default")
+    db.commit()
+    return layout_out(db, row)
 
 
 @router.post("/password")
