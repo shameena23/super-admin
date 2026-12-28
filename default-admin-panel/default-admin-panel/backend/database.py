@@ -1,11 +1,16 @@
 """Database connection (SQLAlchemy). SQLite by default."""
+import ssl
 from fastapi import HTTPException, Request
 from sqlalchemy import create_engine, event, inspect, select, text
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
 from .config import DATABASE_URL
 
-# check_same_thread is only needed for SQLite
-engine = create_engine(DATABASE_URL, connect_args={"check_same_thread": False} if DATABASE_URL.startswith("sqlite") else {})
+# check_same_thread is only needed for SQLite. Cloud MySQL (TiDB) only accepts encrypted (TLS) connections.
+if DATABASE_URL.startswith("sqlite"):
+    engine = create_engine(DATABASE_URL, connect_args={"check_same_thread": False})
+else:
+    engine = create_engine(DATABASE_URL, connect_args={"ssl": ssl.create_default_context()},
+                           pool_pre_ping=True, pool_recycle=300)     # reconnect if the cloud closed an idle connection
 if DATABASE_URL.startswith("sqlite"):
     @event.listens_for(engine, "connect")
     def _foreign_keys_on(conn, _):
