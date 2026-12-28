@@ -1,5 +1,5 @@
 import {request,load,endSession} from './api.js'
-import {el,box,button,brand,message} from './ui.js'
+import {el,box,button,brand,message,identity,showcase} from './ui.js'
 import {account,titles} from './account.js'
 import {employees,groups,invitations} from './people.js'
 import {dashboard,monitoring,settings,applyTheme,toggle} from './dashboard.js'
@@ -20,10 +20,31 @@ function go(target,notice = '',replace = false) {
   route(notice)
 }
 
-function workspace(page,record) {
+function mobileMenu(nav) {
+  const menu = button('',() => setOpen(!nav.classList.contains('expanded')),null,'menu-toggle')
+  function setOpen(open) {
+    nav.classList.toggle('expanded',open)
+    menu.setAttribute('aria-expanded',String(open))
+    menu.setAttribute('aria-label',open ? 'Close menu' : 'Open menu')
+  }
+  setOpen(false)
+  nav.querySelector('.brand').append(menu)
+  nav.addEventListener('keydown',event => {
+    if (event.key === 'Escape' && nav.classList.contains('expanded')) {
+      setOpen(false)
+      menu.focus()
+    }
+  })
+  nav.addEventListener('click',event => {
+    if (event.target.closest('nav > button')) setOpen(false)
+  })
+  return nav
+}
+
+function workspace(page,record,inviteLink) {
   const company = data.dashboard.company
   const feedback = el('div')
-  const nav = el('nav',brand(),Object.keys(pages).map(key => {
+  const nav = el('nav',brand(),identity(company.name),Object.keys(pages).map(key => {
     const b = button(labels[key],() => go(key),key === 'business' ? 'next' : key)
     if (key === page) b.setAttribute('aria-current','page')
     return b
@@ -49,7 +70,7 @@ function workspace(page,record) {
       if (path === 'settings') applyTheme(result,document.documentElement.dataset.theme)
       data = null
       if (close && nav.isConnected) open('')
-      else route()
+      else route('',false,path === 'invitations' && method === 'POST' ? result?.invite_link : undefined)
     } catch (error) {
       feedback.replaceChildren(message(error.message,'alert'),button('Refresh data',refresh,'refresh','plain'))
       feedback.scrollIntoView({block:'nearest'})
@@ -61,10 +82,10 @@ function workspace(page,record) {
   function logout(all) {
     return save(all ? 'auth/logout-all' : 'auth/logout','POST')
   }
-  const content = el('fieldset',pages[page]({data,go,save,record,open,date,logout}))
+  const content = el('fieldset',pages[page]({data,go,save,record,open,date,logout,inviteLink}))
   content.className = 'content'
   app.className = 'cm workspace'
-  app.replaceChildren(nav,el('main',box('line',el('h1',labels[page]),
+  app.replaceChildren(mobileMenu(nav),el('main',box('line',el('h1',labels[page]),
     button('Refresh',refresh,'refresh','plain')),feedback,content))
   applyTheme(company)
 }
@@ -89,20 +110,21 @@ function employeeView(profile) {
       feedback.replaceChildren(message(error.message,'alert'))
     }
   }
-  const nav = el('nav',brand(),button('My access',() => route(),'dashboard'),
-    el('footer',button('Sign out',logout,'logout')))
+  const nav = el('nav',brand(),identity(profile.company),button('My access',() => route(),'dashboard'),
+    el('footer',button('Sign out',logout,'logout'),toggle({company_id:profile.company_id ?? profile.company})))
   nav.querySelector('button').setAttribute('aria-current','page')
   const cards = profile.operations.filter(op => !op.includes(' /')).map(op => el('section',el('h3',op),
     button('Check access',() => check(op),'check','plain')))
   app.className = 'cm workspace'
-  app.replaceChildren(nav,el('main',box('line',el('h1','My access'),
+  applyTheme({company_id:profile.company_id ?? profile.company})
+  app.replaceChildren(mobileMenu(nav),el('main',box('line',el('h1','My access'),
     button('Refresh',() => route(),'refresh','plain')),
     el('section',el('h2',profile.name),profile.company),feedback,
     cards.length ? box('grid',cards) : null,
     profile.operations.length ? business({employee:true}) : message('No operations assigned. Contact your administrator.')))
 }
 
-async function route(notice = '',initial = false) {
+async function route(notice = '',initial = false,inviteLink) {
   const current = ++revision
   const [hash,query] = location.hash.slice(2).split('?')
   const params = new URLSearchParams(query)
@@ -133,7 +155,7 @@ async function route(notice = '',initial = false) {
     }
     if (Object.hasOwn(titles,page)) {
       if (!protectedPage) data = null
-      app.replaceChildren(account(page,token,notice,go))
+      app.replaceChildren(showcase(),account(page,token,notice,go))
       return
     }
     if (!data) {
@@ -142,7 +164,7 @@ async function route(notice = '',initial = false) {
       if (current !== revision) return
       data = loaded
     }
-    workspace(page,params.get('record'))
+    workspace(page,params.get('record'),inviteLink)
   } catch (error) {
     if (current !== revision) return
     if (error.status === 401) return go('login','',true)
