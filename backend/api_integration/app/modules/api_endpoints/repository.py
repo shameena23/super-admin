@@ -3,7 +3,7 @@ from sqlalchemy.exc import IntegrityError
 
 from app.core.database import get_session
 from app.core.models import ApiEndpoint, Application
-from .metadata_repository import update_endpoint_metadata
+from .metadata_repository import sync_endpoints_batch, update_endpoint_metadata
 from .permissions_repository import (
     update_bodyless_permission,
     update_endpoint_authentication,
@@ -17,6 +17,7 @@ __all__ = [
     "get_endpoint_by_id",
     "get_endpoint_summary",
     "get_endpoints_by_application",
+    "sync_endpoints_batch",
     "update_bodyless_permission",
     "update_endpoint_authentication",
     "update_endpoint_metadata",

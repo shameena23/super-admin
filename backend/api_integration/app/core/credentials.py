@@ -9,10 +9,19 @@ from app.modules.api_credentials.repository import get_credential_configuration
 load_dotenv()
 
 
-def get_api_credentials(application_id: str):
+def get_api_credentials(
+    application_id: str,
+    authentication_type: str | None = None,
+):
     configuration = get_credential_configuration(
-        application_id, include_encrypted=True
+        application_id,
+        include_encrypted=True,
+        authentication_type=authentication_type,
     )
+    if configuration is None and authentication_type is not None:
+        configuration = get_credential_configuration(
+            application_id, include_encrypted=True
+        )
     if configuration is None:
         return None
 
@@ -40,7 +49,7 @@ def build_auth_headers(application_id: str, authentication_type: str):
     if authentication_type == "none":
         return {}
 
-    credentials = get_api_credentials(application_id)
+    credentials = get_api_credentials(application_id, authentication_type)
     if credentials is None:
         raise ValueError("API credentials are not configured")
 

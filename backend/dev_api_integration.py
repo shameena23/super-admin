@@ -9,6 +9,8 @@ PLATFORM_DIR = BACKEND_DIR / "onboarding"
 if str(CUSTOMER_DIR) not in sys.path:
     sys.path.insert(0, str(CUSTOMER_DIR))
 
+from sqlalchemy import inspect, text
+
 from app.core.database import Base, engine  # noqa: E402
 from app.main import app  # noqa: E402
 
@@ -62,3 +64,42 @@ app.include_router(portal_router_mod.router)
 app.include_router(workspace_router_mod.router)
 
 Base.metadata.create_all(bind=engine)
+
+
+def _ensure_missing_columns() -> None:
+    insp = inspect(engine)
+    migrations = {
+        "applications": {
+            "status_reason": "VARCHAR(500) NULL",
+            "owner_id": "VARCHAR(36) NULL",
+            "plan_paused": "TINYINT(1) NOT NULL DEFAULT 0",
+        },
+        "customer_accounts": {
+            "plan_tier": "VARCHAR(32) NOT NULL DEFAULT 'free'",
+            "company_name": "VARCHAR(120) NULL",
+            "job_title": "VARCHAR(100) NULL",
+            "phone": "VARCHAR(30) NULL",
+        },
+        "api_credentials": {
+            "name": "VARCHAR(100) NOT NULL DEFAULT 'Default Key'",
+        },
+    }
+    with engine.begin() as conn:
+        for table, cols in migrations.items():
+            if not insp.has_table(table):
+                continue
+            existing = {c["name"] for c in insp.get_columns(table)}
+            for col_name, col_def in cols.items():
+                if col_name not in existing:
+                    conn.execute(
+                        text(f"ALTER TABLE {table} ADD COLUMN {col_name} {col_def}")
+                    )
+        if insp.has_table("customer_accounts"):
+            for col in insp.get_columns("customer_accounts"):
+                if col["name"] == "application_id" and not col.get("nullable", True):
+                    conn.execute(
+                        text("ALTER TABLE customer_accounts MODIFY COLUMN application_id VARCHAR(36) NULL")
+                    )
+
+
+_ensure_missing_columns()

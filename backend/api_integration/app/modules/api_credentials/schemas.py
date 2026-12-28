@@ -4,6 +4,12 @@ from pydantic import BaseModel, Field, model_validator
 
 
 class CredentialConfiguration(BaseModel):
+    name: str = Field(
+        default="Default Key",
+        min_length=1,
+        max_length=100,
+    )
+
     authentication_type: Literal["api_key", "bearer", "basic"]
 
     header_name: str = Field(

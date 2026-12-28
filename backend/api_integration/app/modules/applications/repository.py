@@ -15,6 +15,7 @@ def create_application(data: dict) -> dict:
             base_url=data["base_url"],
             integration_method=data["integration_method"],
             openapi_url=data.get("openapi_url"),
+            owner_id=data.get("owner_id"),
             status="registered",
             approved=False,
         )
@@ -25,6 +26,16 @@ def create_application(data: dict) -> dict:
             raise ValueError("This application is already registered") from None
 
         return app_obj.to_dict()
+
+
+def get_applications_by_owner(owner_id: str) -> list[dict]:
+    with get_session() as session:
+        stmt = (
+            select(Application)
+            .where(Application.owner_id == owner_id)
+            .order_by(Application.created_at.desc())
+        )
+        return [app_obj.to_dict() for app_obj in session.scalars(stmt).all()]
 
 
 def get_all_applications() -> list[dict]:
@@ -74,6 +85,7 @@ def update_application(application_id: str, data: dict) -> dict | None:
 def update_application_status(
     application_id: str,
     status: str,
+    reason: str = "",
 ) -> dict | None:
     with get_session() as session:
         app_obj = session.get(Application, application_id)
@@ -82,6 +94,7 @@ def update_application_status(
 
         app_obj.status = status
         app_obj.approved = status == "approved"
+        app_obj.status_reason = reason.strip() or None
         app_obj.updated_at = datetime.now(timezone.utc)
         session.flush()
         return app_obj.to_dict()

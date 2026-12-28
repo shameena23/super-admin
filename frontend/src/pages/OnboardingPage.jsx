@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { api, saveCustomerToken } from "../api/client.js";
+import { BrandLogo } from "../components/BrandLogo.jsx";
 import PublicNav from "../components/PublicNav.jsx";
 
 export default function OnboardingPage({ onToast }) {
@@ -9,24 +10,24 @@ export default function OnboardingPage({ onToast }) {
     full_name: "",
     email: "",
     password: "",
-    name: "",
-    base_url: "",
-    integration_method: "openapi",
-    openapi_url: "",
-    description: "",
+    confirmPassword: "",
   });
   const [loading, setLoading] = useState(false);
 
   async function handleSubmit(e) {
     e.preventDefault();
+    if (form.password !== form.confirmPassword) {
+      return onToast("Passwords do not match", "error");
+    }
     setLoading(true);
     try {
       const res = await api.onboardRegister({
-        ...form,
-        openapi_url: form.integration_method === "openapi" ? form.openapi_url || null : null,
+        full_name: form.full_name,
+        email: form.email,
+        password: form.password,
       });
       if (res.token) saveCustomerToken(res.token);
-      onToast("Website submitted! Redirecting to your portal...", "success");
+      onToast("Account created! Welcome to your Account Hub.", "success");
       navigate(`/portal/${res.customer.id}`);
     } catch (err) {
       onToast(err.message, "error");
@@ -38,70 +39,38 @@ export default function OnboardingPage({ onToast }) {
   return (
     <div className="landing-shell">
       <PublicNav />
-      <main className="landing-main">
-        <div className="landing-hero">
-          <h1>Connect Your Application to SuperAdmin</h1>
-          <p>
-            Create your company account and register your backend website to begin
-            the 24-hour verification review.
-          </p>
-        </div>
+      <main className="landing-main" style={{ maxWidth: 460 }}>
+        <div className="card auth-card" style={{ maxWidth: "100%" }}>
+          <div style={{ textAlign: "center", marginBottom: 18 }}>
+            <div style={{ display: "inline-flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
+              <BrandLogo size={28} />
+              <strong style={{ fontSize: 17 }}>Super Admin</strong>
+            </div>
+            <h1 style={{ fontSize: 22 }}>Create Your Account</h1>
+            <p style={{ color: "var(--muted)", fontSize: 13 }}>
+              Start with Free Trial (1 company included). Upgrade anytime inside your hub.
+            </p>
+          </div>
 
-        <div className="card">
-          <div className="card-title">Customer Sign Up &amp; Website Registration</div>
           <form onSubmit={handleSubmit}>
             <div className="form-row">
-              <div>
-                <label>Your Full Name</label>
-                <input required value={form.full_name} onChange={(e) => setForm({ ...form, full_name: e.target.value })} placeholder="e.g. Shamee" />
-              </div>
-              <div>
-                <label>Work Email</label>
-                <input required type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="you@company.com" />
-              </div>
-              <div>
-                <label>Password (min 6 chars)</label>
-                <input required minLength={6} type="password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} placeholder="Create a password" />
-              </div>
+              <div><label>Full Name</label><input required value={form.full_name} onChange={(e) => setForm({ ...form, full_name: e.target.value })} placeholder="e.g. Shamee" /></div>
             </div>
-
             <div className="form-row">
-              <div>
-                <label>Company / App Name</label>
-                <input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="e.g. Acme Store" />
-              </div>
-              <div>
-                <label>Backend Base URL</label>
-                <input required value={form.base_url} onChange={(e) => setForm({ ...form, base_url: e.target.value })} placeholder="http://localhost:8001" />
-              </div>
+              <div><label>Business Email</label><input required type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="you@company.com" /></div>
             </div>
-
             <div className="form-row">
-              <div>
-                <label>Integration Method</label>
-                <select value={form.integration_method} onChange={(e) => setForm({ ...form, integration_method: e.target.value })}>
-                  <option value="openapi">OpenAPI / Swagger</option>
-                  <option value="manual">Manual / Python SDK</option>
-                </select>
-              </div>
-              {form.integration_method === "openapi" && (
-                <div>
-                  <label>OpenAPI Spec URL</label>
-                  <input required value={form.openapi_url} onChange={(e) => setForm({ ...form, openapi_url: e.target.value })} placeholder="http://localhost:8001/openapi.json" />
-                </div>
-              )}
+              <div><label>Password (min 6 chars)</label><input required minLength={6} type="password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} placeholder="Create password" /></div>
             </div>
-
             <div className="form-row">
-              <div>
-                <label>Description</label>
-                <input value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder="What does your application do?" />
-              </div>
+              <div><label>Confirm Password</label><input required minLength={6} type="password" value={form.confirmPassword} onChange={(e) => setForm({ ...form, confirmPassword: e.target.value })} placeholder="Re-enter password" /></div>
             </div>
-
-            <button className="btn btn-primary" type="submit" disabled={loading}>
-              {loading ? "Submitting..." : "Create Account & Submit"}
+            <button className="btn btn-primary" style={{ width: "100%", marginTop: 8 }} type="submit" disabled={loading}>
+              {loading ? "Creating Account..." : "Create Account"}
             </button>
+            <p style={{ textAlign: "center", color: "var(--muted)", fontSize: 13, marginTop: 14 }}>
+              Already have an account? <Link to="/signin" style={{ color: "var(--cyan)" }}>Sign In</Link>
+            </p>
           </form>
         </div>
       </main>

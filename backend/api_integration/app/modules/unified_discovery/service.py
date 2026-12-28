@@ -105,7 +105,8 @@ def discover_apis(payload: UnifiedDiscoveryRequest):
 
     result = auto_discover_apis(
         AutoDiscoverRequest(
-            application_id=application_id
+            application_id=application_id,
+            swagger_auth=payload.swagger_auth,
         )
     )
 

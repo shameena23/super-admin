@@ -73,6 +73,12 @@ def prepare_execution_request(
             error_code="APPLICATION_NOT_APPROVED",
             status_code=403,
         )
+    if application.get("plan_paused") is True:
+        raise ConnectorError(
+            message="Application is paused due to subscription plan limits",
+            error_code="APPLICATION_PAUSED_BY_PLAN",
+            status_code=403,
+        )
 
     base_url = application["base_url"].rstrip("/")
     if base_url not in ALLOWED_BACKEND_URLS:

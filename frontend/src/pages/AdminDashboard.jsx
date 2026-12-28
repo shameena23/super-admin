@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { api, clearAdminKey } from "../api/client.js";
+import { BrandLogo } from "../components/BrandLogo.jsx";
 import ApplicationsView from "../core-platform/ApplicationsView.jsx";
 import AuditLogsView from "../core-platform/AuditLogsView.jsx";
 import ConnectorView from "../core-platform/ConnectorView.jsx";
@@ -53,10 +54,10 @@ export default function AdminDashboard({ onLogout, onToast }) {
     <div className="app-shell">
       <aside className="sidebar">
         <div className="brand">
-          <span className="brand-dot" />
+          <BrandLogo size={28} />
           <div>
-            <div className="brand-title">SuperAdmin</div>
-            <div className="brand-sub">Core Platform</div>
+            <div className="brand-title">Super Admin</div>
+            <div className="brand-sub">Platform Owner</div>
           </div>
         </div>
         <nav className="nav-list">

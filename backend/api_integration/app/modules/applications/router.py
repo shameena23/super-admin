@@ -58,6 +58,8 @@ def update_status(application_id: str, payload: ApplicationStatusUpdate):
         return change_application_status(application_id, payload)
     except ApplicationNotFoundError as e:
         raise HTTPException(status_code=404, detail=str(e))
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
 
 
 @router.delete("/{application_id}")

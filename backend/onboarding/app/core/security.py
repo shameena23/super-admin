@@ -41,7 +41,11 @@ def verify_password(password: str, stored: str) -> bool:
     return hmac.compare_digest(actual, expected)
 
 
-def create_access_token(customer_id: str, application_id: str, ttl: int = 86400) -> str:
+def create_access_token(
+    customer_id: str,
+    application_id: str | None = None,
+    ttl: int = 86400,
+) -> str:
     payload = {
         "sub": customer_id,
         "app_id": application_id,

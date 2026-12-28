@@ -20,3 +20,4 @@ class ApplicationUpdate(BaseModel):
 
 class ApplicationStatusUpdate(BaseModel):
     status: Literal["approved", "disabled", "rejected"]
+    reason: str = Field(default="", max_length=500)

@@ -9,7 +9,7 @@ from .repository import (
     create_endpoint,
     get_endpoint_summary,
     get_endpoints_by_application,
-    update_endpoint_metadata,
+    sync_endpoints_batch,
 )
 from .schemas import BulkEndpointCreate, EndpointCreate
 from .status_service import (
@@ -80,47 +80,15 @@ def register_bulk_endpoints(payload: BulkEndpointCreate):
 
 
 def sync_bulk_endpoints(payload: BulkEndpointCreate):
-    registered = []
-    updated = []
-    skipped = []
-
-    for endpoint in payload.endpoints:
-        try:
-            data = endpoint.model_dump(mode="json")
-            result = update_endpoint_metadata(data)
-
-            if result is None:
-                registered.append(register_endpoint(endpoint))
-            elif result["action"] == "updated":
-                updated.append({
-                    "name": endpoint.name,
-                    "method": endpoint.method,
-                    "path": endpoint.path,
-                    "endpoint_id": result["endpoint_id"],
-                })
-            else:
-                skipped.append({
-                    "name": endpoint.name,
-                    "method": endpoint.method,
-                    "path": endpoint.path,
-                    "reason": "Metadata unchanged",
-                })
-        except ValueError as error:
-            skipped.append({
-                "name": endpoint.name,
-                "method": endpoint.method,
-                "path": endpoint.path,
-                "reason": str(error),
-            })
-
+    result = sync_endpoints_batch(
+        [ep.model_dump(mode="json") for ep in payload.endpoints]
+    )
     return {
         "total": len(payload.endpoints),
-        "registered_count": len(registered),
-        "updated_count": len(updated),
-        "skipped_count": len(skipped),
-        "registered": registered,
-        "updated": updated,
-        "skipped": skipped,
+        "registered_count": len(result["registered"]),
+        "updated_count": len(result["updated"]),
+        "skipped_count": len(result["skipped"]),
+        **result,
     }
 
 

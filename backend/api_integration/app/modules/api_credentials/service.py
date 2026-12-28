@@ -4,7 +4,9 @@ from app.core.secret_crypto import encrypt_secret, mask_secret
 from app.modules.api_endpoints.repository import application_exists
 
 from .repository import (
+    delete_credential_configuration,
     get_credential_configuration,
+    list_credential_configurations,
     revoke_endpoint_permissions,
     save_credential_configuration,
 )
@@ -34,7 +36,9 @@ def configure_credentials(
         if payload.header_name.lower() not in allowed_headers:
             raise ValueError("Unsupported API key header")
 
+    key_name = payload.name.strip()
     new_data = {
+        "name": key_name,
         "authentication_type": payload.authentication_type,
         "header_name": payload.header_name,
         "environment_variable": None,
@@ -58,7 +62,7 @@ def configure_credentials(
         new_data["environment_variable"] = payload.environment_variable
 
     existing = get_credential_configuration(
-        application_id, include_encrypted=True
+        application_id, include_encrypted=True, name=key_name
     )
     changed = existing is None or any(
         existing.get(field) != new_data.get(field)
@@ -96,3 +100,17 @@ def retrieve_credentials(application_id: str):
         raise ValueError("Credential configuration not found")
 
     return configuration
+
+
+def retrieve_all_credentials(application_id: str) -> list[dict]:
+    if not application_exists(application_id):
+        raise ValueError("Application not found")
+    return list_credential_configurations(application_id)
+
+
+def remove_credential(application_id: str, credential_id: str) -> dict:
+    if not application_exists(application_id):
+        raise ValueError("Application not found")
+    if not delete_credential_configuration(application_id, credential_id):
+        raise ValueError("Credential not found")
+    return {"message": "Credential deleted"}

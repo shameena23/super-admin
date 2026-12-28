@@ -96,6 +96,27 @@ def test_onboarding_waiting_approval_and_portal_setup(isolated_sql_db):
     assert cred.status_code == 200
     assert cred.json()["configuration"]["secret_mask"].endswith("7788")
 
+    # 4b. Multiple named keys (list & delete)
+    cred2 = client.put(
+        "/api/portal/credentials",
+        json={
+            "name": "Orders Bearer",
+            "authentication_type": "bearer",
+            "header_name": "Authorization",
+            "secret": "orders-bearer-5544",
+        },
+        headers=cust_headers,
+    )
+    assert cred2.status_code == 200
+    listed = client.get("/api/portal/credentials", headers=cust_headers)
+    assert listed.status_code == 200
+    assert len(listed.json()) == 2
+    del_res = client.delete(
+        f"/api/portal/credentials/{cred2.json()['configuration']['id']}",
+        headers=cust_headers,
+    )
+    assert del_res.status_code == 200
+
     # 5. Workspace operations & sync-company
     sync_res = client.post("/api/portal/sync-company", headers=cust_headers)
     assert sync_res.status_code == 200
@@ -104,3 +125,22 @@ def test_onboarding_waiting_approval_and_portal_setup(isolated_sql_db):
     ws_res = client.get("/api/portal/workspace/operations", headers=cust_headers)
     assert ws_res.status_code == 200
     assert ws_res.json()["application"]["id"] == app_id
+
+    # 6. Portal OpenAPI JSON upload fallback
+    oa_res = client.post(
+        "/api/portal/import-openapi",
+        json={
+            "specification": {
+                "openapi": "3.0.3",
+                "info": {"title": "Acme", "version": "1.0.0"},
+                "paths": {
+                    "/api/orders": {
+                        "get": {"summary": "List Orders", "responses": {"200": {"description": "OK"}}}
+                    }
+                },
+            }
+        },
+        headers=cust_headers,
+    )
+    assert oa_res.status_code == 200
+    assert oa_res.json()["registered_count"] == 1

@@ -2,12 +2,14 @@ import { useCallback, useEffect, useState } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { api, clearAdminKey, getConfig } from "./api/client.js";
 import AboutPage from "./pages/AboutPage.jsx";
+import AccountHubPage from "./pages/AccountHubPage.jsx";
 import AdminDashboard from "./pages/AdminDashboard.jsx";
 import AdminLogin from "./pages/AdminLogin.jsx";
 import HomePage from "./pages/HomePage.jsx";
 import HowToRegisterPage from "./pages/HowToRegisterPage.jsx";
 import OnboardingPage from "./pages/OnboardingPage.jsx";
 import PortalPreviewPage from "./pages/PortalPreviewPage.jsx";
+import PricingPage from "./pages/PricingPage.jsx";
 import SignInPage from "./pages/SignInPage.jsx";
 
 function AdminGate({ onToast }) {
@@ -52,9 +54,11 @@ export default function App() {
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/about" element={<AboutPage />} />
+        <Route path="/pricing" element={<PricingPage />} />
         <Route path="/how-to-register" element={<HowToRegisterPage onToast={addToast} />} />
-        <Route path="/portal/:userId" element={<PortalPreviewPage onToast={addToast} />} />
-        <Route path="/portal" element={<PortalPreviewPage onToast={addToast} />} />
+        <Route path="/portal/:userId/company/:appId" element={<PortalPreviewPage onToast={addToast} />} />
+        <Route path="/portal/:userId" element={<AccountHubPage onToast={addToast} />} />
+        <Route path="/portal" element={<AccountHubPage onToast={addToast} />} />
         <Route path="/signup" element={<OnboardingPage onToast={addToast} />} />
         <Route path="/signin" element={<SignInPage onToast={addToast} />} />
         <Route path="/admin" element={<AdminGate onToast={addToast} />} />

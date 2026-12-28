@@ -64,7 +64,12 @@ def change_application_status(
     application_id: str,
     payload: ApplicationStatusUpdate,
 ) -> dict:
-    updated = update_application_status(application_id, payload.status)
+    if payload.status == "rejected" and not payload.reason.strip():
+        raise ValueError("A reason is required when rejecting an application")
+
+    updated = update_application_status(
+        application_id, payload.status, payload.reason
+    )
     if updated is None:
         raise ApplicationNotFoundError("Application not found")
     return {

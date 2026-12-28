@@ -1,6 +1,15 @@
 from datetime import datetime
 
-from sqlalchemy import Boolean, DateTime, Float, ForeignKey, Integer, String, Text
+from sqlalchemy import (
+    Boolean,
+    DateTime,
+    Float,
+    ForeignKey,
+    Integer,
+    String,
+    Text,
+    UniqueConstraint,
+)
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.database import Base
@@ -9,6 +18,13 @@ from app.core.models.application import generate_id, utc_now
 
 class ApiCredential(Base):
     __tablename__ = "api_credentials"
+    __table_args__ = (
+        UniqueConstraint(
+            "application_id",
+            "name",
+            name="uq_credential_app_name",
+        ),
+    )
 
     id: Mapped[str] = mapped_column(
         String(36), primary_key=True, default=generate_id
@@ -17,7 +33,10 @@ class ApiCredential(Base):
         String(36),
         ForeignKey("applications.id", ondelete="CASCADE"),
         nullable=False,
-        unique=True,
+        index=True,
+    )
+    name: Mapped[str] = mapped_column(
+        String(100), nullable=False, default="Default Key"
     )
     authentication_type: Mapped[str] = mapped_column(
         String(20), nullable=False
@@ -39,6 +58,7 @@ class ApiCredential(Base):
         return {
             "id": self.id,
             "application_id": self.application_id,
+            "name": self.name,
             "authentication_type": self.authentication_type,
             "header_name": self.header_name,
             "environment_variable": self.environment_variable,

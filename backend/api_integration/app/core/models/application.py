@@ -42,6 +42,15 @@ class Application(Base):
     approved: Mapped[bool] = mapped_column(
         Boolean, nullable=False, default=False
     )
+    plan_paused: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False
+    )
+    owner_id: Mapped[str | None] = mapped_column(
+        String(36), nullable=True, index=True
+    )
+    status_reason: Mapped[str | None] = mapped_column(
+        String(500), nullable=True
+    )
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, default=utc_now
     )
@@ -59,6 +68,9 @@ class Application(Base):
             "openapi_url": self.openapi_url,
             "status": self.status,
             "approved": self.approved,
+            "plan_paused": self.plan_paused,
+            "owner_id": self.owner_id,
+            "status_reason": self.status_reason,
             "created_at": self.created_at,
             "updated_at": self.updated_at,
         }

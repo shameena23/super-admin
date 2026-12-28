@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 
 from app.core.exceptions import ConnectorError
 from app.modules.api_connector.schemas import EndpointExecutionRequest
@@ -13,10 +13,15 @@ from .company_sync import sync_approved_operations_to_company
 router = APIRouter(prefix="/api/portal", tags=["Company Workspace"])
 
 
-def _require_approved_app(application_id: str) -> dict:
-    app_data = get_application_by_id(application_id)
+def _require_approved_app(claims: dict, app_id: str | None) -> dict:
+    target_id = app_id or claims.get("app_id")
+    if not target_id:
+        raise HTTPException(status_code=400, detail="Application ID is required")
+    app_data = get_application_by_id(target_id)
     if not app_data:
         raise HTTPException(status_code=404, detail="Application not found")
+    if app_data.get("owner_id") != claims["sub"] and claims.get("app_id") != target_id:
+        raise HTTPException(status_code=403, detail="Not authorized for this company")
     if app_data.get("approved") is not True:
         raise HTTPException(
             status_code=403,
@@ -26,16 +31,22 @@ def _require_approved_app(application_id: str) -> dict:
 
 
 @router.post("/sync-company")
-def sync_company_operations(claims: dict = Depends(require_customer)):
-    app_data = _require_approved_app(claims["app_id"])
-    endpoints = list_endpoints(claims["app_id"], status="approved")
+def sync_company_operations(
+    app_id: str | None = Query(default=None),
+    claims: dict = Depends(require_customer),
+):
+    app_data = _require_approved_app(claims, app_id)
+    endpoints = list_endpoints(app_data["id"], status="approved")
     return sync_approved_operations_to_company(app_data, endpoints)
 
 
 @router.get("/workspace/operations")
-def get_workspace_operations(claims: dict = Depends(require_customer)):
-    app_data = _require_approved_app(claims["app_id"])
-    endpoints = list_endpoints(claims["app_id"], status="approved")
+def get_workspace_operations(
+    app_id: str | None = Query(default=None),
+    claims: dict = Depends(require_customer),
+):
+    app_data = _require_approved_app(claims, app_id)
+    endpoints = list_endpoints(app_data["id"], status="approved")
     grouped: dict[str, list[dict]] = {}
     for ep in endpoints:
         parts = [
@@ -54,11 +65,12 @@ def get_workspace_operations(claims: dict = Depends(require_customer)):
 def execute_workspace_endpoint(
     endpoint_id: str,
     payload: EndpointExecutionRequest,
+    app_id: str | None = Query(default=None),
     claims: dict = Depends(require_customer),
 ):
-    _require_approved_app(claims["app_id"])
+    app_data = _require_approved_app(claims, app_id)
     ep = get_endpoint_by_id(endpoint_id)
-    if not ep or ep["application_id"] != claims["app_id"]:
+    if not ep or ep["application_id"] != app_data["id"]:
         raise HTTPException(status_code=404, detail="Endpoint not found")
 
     try:
