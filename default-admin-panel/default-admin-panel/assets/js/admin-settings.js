@@ -1,12 +1,14 @@
-/* ===== Settings (step B3): store profile, tax and shipping, dashboard boxes, sidebar items, and password =====
+/* ===== Settings (step B3): store profile, tax and shipping, theme colour, dashboard boxes, sidebar items, and password =====
    Loads GET /api/admin/settings into the forms, then saves each form with its own request:
-     PATCH /api/admin/settings/profile, PATCH /api/admin/settings/tax, POST /api/admin/settings/password
+     PATCH /api/admin/settings/profile, PATCH /api/admin/settings/tax, PATCH /api/admin/settings/theme,
+     POST /api/admin/settings/password
    The dashboard boxes and sidebar items use GET and PATCH /api/admin/settings/layout.
-   The five forms have data-api, so admin.js sends them here (the validsubmit event) after its checks pass.
+   The six forms have data-api, so admin.js sends them here (the validsubmit event) after its checks pass.
    Runs only on panel.html with a saved admin session. */
 (function () {
   var pf = document.querySelector('[data-profile-form]'), tf = document.querySelector('[data-tax-form]'), wf = document.querySelector('[data-password-form]');
-  if (!pf || !tf || !wf || !Session.token()) return;
+  var cf = document.querySelector('[data-theme-form]');
+  if (!pf || !tf || !wf || !cf || !Session.token()) return;
 
   var PROFILE = ['name', 'shop_type', 'email', 'phone', 'address', 'city', 'state', 'pincode', 'description'];
   var TAX = ['tax_rate', 'shipping_fee', 'free_shipping_min'];
@@ -19,11 +21,15 @@
     document.querySelectorAll('[data-shop-name]').forEach(function (el) { el.textContent = s.name || 'Shop Admin'; });
   }
   function fillTax(s) { TAX.forEach(function (k) { tf.elements[k].value = s[k] == null ? '' : s[k]; }); }   // null = empty box
+  function applyTheme(color) {                           // tick the saved colour and use it on the whole panel
+    cf.elements.theme_color.value = color;
+    document.documentElement.dataset.theme = color;
+  }
   function numberOrNull(text) { return text.trim() === '' ? null : Number(text); }
 
   // Load once when the page opens (and again if the first try failed and the Settings view is opened)
   function load() {
-    return apiFetch(API.settings).then(function (s) { fillProfile(s); fillTax(s); loaded = true; })
+    return apiFetch(API.settings).then(function (s) { fillProfile(s); fillTax(s); applyTheme(s.theme_color); loaded = true; })
       .catch(function () {});                            // apiFetch already showed the error
   }
   load();
@@ -51,6 +57,16 @@
       .then(function (s) { fillTax(s); toast('Tax and shipping saved.', 'success'); })
       .catch(function () {})
       .then(function () { busy(tf, false); });
+  });
+
+  // Theme colour: applied only after the server has saved it
+  cf.addEventListener('validsubmit', function () {
+    if (!loaded) { toast('The settings have not loaded yet. Reload the page and try again.', 'error'); return; }
+    busy(cf, true);
+    apiFetch(API.settings + '/theme', { method: 'PATCH', body: { theme_color: cf.elements.theme_color.value } })
+      .then(function (s) { applyTheme(s.theme_color); toast('Theme colour saved.', 'success'); })
+      .catch(function () {})
+      .then(function () { busy(cf, false); });
   });
 
   // Dashboard boxes and sidebar items: show only the ticked ones. Both choices are saved for this shop.

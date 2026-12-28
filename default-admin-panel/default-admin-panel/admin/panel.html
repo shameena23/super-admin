@@ -521,6 +521,20 @@
             <button class="btn btn-primary" type="submit">Save tax and shipping</button>
           </form>
 
+          <!-- Theme colour of the admin panel (not the login page). Saved per shop. -->
+          <form class="card" data-validate data-api data-theme-form novalidate>
+            <div class="card-head"><h3>Theme colour</h3></div>
+            <p class="muted">Changes buttons, the selected menu item, links and highlights.</p>
+            <div class="check-grid">
+              <label class="check-line"><input type="radio" name="theme_color" value="blue" checked> Blue (default)</label>
+              <label class="check-line"><input type="radio" name="theme_color" value="pink"> Pink</label>
+              <label class="check-line"><input type="radio" name="theme_color" value="green"> Green</label>
+              <label class="check-line"><input type="radio" name="theme_color" value="purple"> Purple</label>
+              <label class="check-line"><input type="radio" name="theme_color" value="orange"> Orange</label>
+            </div>
+            <button class="btn btn-primary" type="submit">Save theme colour</button>
+          </form>
+
           <!-- Dashboard boxes: only the ticked boxes are shown on the dashboard. Saved per shop. -->
           <form class="card" data-validate data-api data-boxes-form novalidate>
             <div class="card-head"><h3>Dashboard boxes</h3></div>

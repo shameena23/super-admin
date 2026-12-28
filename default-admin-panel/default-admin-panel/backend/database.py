@@ -1,6 +1,6 @@
 """Database connection (SQLAlchemy). SQLite by default."""
 from fastapi import HTTPException, Request
-from sqlalchemy import create_engine, event, inspect, select
+from sqlalchemy import create_engine, event, inspect, select, text
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
 from .config import DATABASE_URL
 
@@ -40,3 +40,7 @@ def init_db():
     if insp.has_table("users") and "shop_id" not in {c["name"] for c in insp.get_columns("users")}:
         raise RuntimeError("This database is from the single-shop version. Rename it and start again.")
     Base.metadata.create_all(engine)
+    # create_all never changes a table that already exists, so add newer columns here. Existing rows are kept.
+    if "theme_color" not in {c["name"] for c in inspect(engine).get_columns("store_settings")}:
+        with engine.begin() as conn:
+            conn.execute(text("ALTER TABLE store_settings ADD COLUMN theme_color VARCHAR(10) NOT NULL DEFAULT 'blue'"))

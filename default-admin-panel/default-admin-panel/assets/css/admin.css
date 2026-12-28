@@ -3,21 +3,24 @@
   --admin-bg:#F1F5F9;--card:#FFFFFF;--line:#E2E8F0;--text:#0F172A;--muted:#64748B;
   --side:#0F172A;--side-hover:#1E293B;--side-text:#CBD5E1;--active:#2563EB;
   --success:#16A34A;--warning:#F59E0B;--danger:#DC2626;--info:#0EA5E9;
+  /* Theme colour (--active and these). Blue is the default; the other themes are at the end of this file. */
+  --active-hover:#1D4ED8;--link:#1D4ED8;--soft:#EFF6FF;--soft-strong:#DBEAFE;--ring:rgba(37,99,235,.2);
+  --focus:#0EA5E9;--brand-icon:#0EA5E9;
   --s1:8px;--s2:16px;--s3:24px;--s4:32px;--side-w:248px;--side-w-small:72px;
   --font-head:"Manrope",system-ui,sans-serif;--font-body:"Inter",system-ui,sans-serif;
 }
 *{box-sizing:border-box;margin:0}
 body{font-family:var(--font-body);background:var(--admin-bg);color:var(--text);line-height:1.55}
 h1,h2,h3{font-family:var(--font-head);font-weight:800;line-height:1.25}
-a{color:#1D4ED8}
-:focus-visible{outline:3px solid var(--info);outline-offset:2px}
+a{color:var(--link)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 .hidden{display:none!important}.muted{color:var(--muted)}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
 /* Buttons (squarer than the customer site's pills) */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--text);font:600 .9rem var(--font-body);cursor:pointer;text-decoration:none;transition:background .15s,border-color .15s}
 .btn:hover{background:var(--admin-bg)}
-.btn-primary{background:var(--active);border-color:var(--active);color:#fff}.btn-primary:hover{background:#1D4ED8}
+.btn-primary{background:var(--active);border-color:var(--active);color:#fff}.btn-primary:hover{background:var(--active-hover)}
 .btn-danger{background:var(--danger);border-color:var(--danger);color:#fff}.btn-danger:hover{background:#B91C1C}
 .btn-sm{min-height:36px;padding:0 12px;font-size:.82rem}
 .btn-block{width:100%}
@@ -26,7 +29,7 @@ a{color:#1D4ED8}
 .field{margin-bottom:var(--s2)}
 .field label{display:block;font-weight:600;font-size:.86rem;margin-bottom:6px}
 .input{width:100%;min-height:44px;padding:10px 12px;border:1px solid #CBD5E1;border-radius:8px;background:#fff;font:inherit;color:var(--text)}
-.input:focus{outline:none;border-color:var(--active);box-shadow:0 0 0 3px rgba(37,99,235,.2)}
+.input:focus{outline:none;border-color:var(--active);box-shadow:0 0 0 3px var(--ring)}
 .input.invalid{border-color:var(--danger)}
 .error-msg{display:none;color:var(--danger);font-size:.8rem;margin-top:4px}
 .invalid ~ .error-msg{display:block}
@@ -40,7 +43,7 @@ a{color:#1D4ED8}
 .login-card .muted{margin-bottom:var(--s3)}
 .login-card h1{font-size:1.5rem;margin:var(--s1) 0 4px}
 .brand{display:inline-flex;align-items:center;gap:8px;font:800 1.2rem var(--font-head);color:inherit}
-.brand i{color:var(--info)}
+.brand i{color:var(--brand-icon)}
 
 /* App layout: sidebar + main */
 .app{min-height:100vh}
@@ -114,14 +117,14 @@ tr:hover td{background:#F8FAFC}
 /* ===== Step 2: toolbars, forms, uploads, bulk bar ===== */
 .toolbar{display:flex;flex-wrap:wrap;gap:var(--s1);margin-bottom:var(--s2)}
 .toolbar .input{width:auto;min-width:160px;flex:1}
-.bulkbar{display:flex;align-items:center;gap:var(--s2);padding:var(--s1) var(--s2);margin-bottom:var(--s2);background:#DBEAFE;border-radius:8px}
+.bulkbar{display:flex;align-items:center;gap:var(--s2);padding:var(--s1) var(--s2);margin-bottom:var(--s2);background:var(--soft-strong);border-radius:8px}
 .bulkbar[hidden]{display:none}
 .form-grid{display:grid;gap:0 var(--s2);grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
 .form-grid .wide{grid-column:1/-1}
 .two-col{display:grid;gap:var(--s2)}
 @media(min-width:992px){.two-col{grid-template-columns:2fr 1fr}}
 .dropzone{display:grid;place-items:center;gap:4px;text-align:center;padding:var(--s3);border:2px dashed #94A3B8;border-radius:12px;color:var(--muted);cursor:pointer}
-.dropzone.over,.dropzone:hover{border-color:var(--active);background:#EFF6FF}
+.dropzone.over,.dropzone:hover{border-color:var(--active);background:var(--soft)}
 .thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:var(--s1);margin-top:var(--s2);list-style:none;padding:0}
 .thumb{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
 .thumb img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
@@ -136,7 +139,7 @@ tr:hover td{background:#F8FAFC}
 /* ===== Step 3: status tabs, stepper, print layouts ===== */
 .tabs{display:flex;gap:var(--s1);overflow-x:auto;border-bottom:1px solid var(--line);margin-bottom:var(--s2)}
 .tab{min-height:44px;padding:0 16px;background:none;border:0;border-bottom:3px solid transparent;font:600 .9rem var(--font-body);color:var(--muted);cursor:pointer;white-space:nowrap}
-.tab.active{color:#1D4ED8;border-color:var(--active)}
+.tab.active{color:var(--link);border-color:var(--active)}
 .stepper{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:var(--s2);counter-reset:s}
 .stepper li{display:flex;align-items:center;gap:var(--s1);font-weight:600;font-size:.88rem;color:var(--muted);counter-increment:s}
 .stepper li::before{content:counter(s);width:32px;height:32px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--line);color:var(--text)}
@@ -195,7 +198,7 @@ th .check-cell{margin-right:4px}
 .prod-thumb img{width:100%;height:100%;object-fit:cover}
 textarea.input{resize:vertical}
 .dropzone{margin-top:6px}
-.dropzone:focus-within{border-color:var(--active);outline:3px solid var(--info);outline-offset:2px}
+.dropzone:focus-within{border-color:var(--active);outline:3px solid var(--focus);outline-offset:2px}
 .dropzone i{font-size:1.8rem}
 .dropzone small{font-size:.8rem}
 .spec-block{margin-top:var(--s3)}
@@ -248,3 +251,10 @@ body.is-loading{cursor:progress}
 .boxes-pending [data-box],.side-pending [data-side]{visibility:hidden}
 /* If Sales or Low stock is hidden, the other one takes the full width */
 @media(min-width:992px){[data-view="dashboard"] .two-col:has(>.hidden){grid-template-columns:1fr}}
+
+/* ===== Theme colours: admin-settings.js sets data-theme on <html> in panel.html. No attribute or "blue" = the colours above.
+   The login page never sets it, so it stays blue. White text on --active and --link text on white stay readable. ===== */
+:root[data-theme="pink"]{--active:#C91F6B;--active-hover:#A8165A;--link:#A8165A;--soft:#FDF2F8;--soft-strong:#FCE7F3;--ring:rgba(201,31,107,.2);--focus:#C91F6B;--brand-icon:#F472B6}
+:root[data-theme="green"]{--active:#15803D;--active-hover:#166534;--link:#166534;--soft:#F0FDF4;--soft-strong:#DCFCE7;--ring:rgba(21,128,61,.2);--focus:#15803D;--brand-icon:#4ADE80}
+:root[data-theme="purple"]{--active:#7C3AED;--active-hover:#6D28D9;--link:#6D28D9;--soft:#F5F3FF;--soft-strong:#EDE9FE;--ring:rgba(124,58,237,.2);--focus:#7C3AED;--brand-icon:#A78BFA}
+:root[data-theme="orange"]{--active:#C2410C;--active-hover:#9A3412;--link:#9A3412;--soft:#FFF7ED;--soft-strong:#FFEDD5;--ring:rgba(194,65,12,.2);--focus:#C2410C;--brand-icon:#FB923C}

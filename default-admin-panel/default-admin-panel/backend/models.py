@@ -106,6 +106,7 @@ class StoreSettings(ShopOwned, Base):
     tax_rate: Mapped[float | None] = mapped_column(Float, nullable=True)           # percent, 0 to 100
     shipping_fee: Mapped[float | None] = mapped_column(Float, nullable=True)       # 0 or more
     free_shipping_min: Mapped[float | None] = mapped_column(Float, nullable=True)  # shipping is free at or above this subtotal
+    theme_color: Mapped[str] = mapped_column(String(10), default="blue", server_default="blue")   # admin panel colour
 
 
 class PanelLayout(ShopOwned, Base):

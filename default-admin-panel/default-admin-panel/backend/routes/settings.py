@@ -2,6 +2,7 @@
   GET    /api/admin/settings            the store profile, tax and shipping
   PATCH  /api/admin/settings/profile    name, email, phone, address, city, state, pincode, description
   PATCH  /api/admin/settings/tax        tax_rate (0 to 100), shipping_fee (0 or more), free_shipping_min (0 or more)
+  PATCH  /api/admin/settings/theme      { theme_color: blue | pink | green | purple | orange }
   GET    /api/admin/settings/layout     { boxes: { name: true/false }, sidebar: { name: true/false } }, true = visible
   PATCH  /api/admin/settings/layout     the same shape; send only what changes, the rest stays as saved
   POST   /api/admin/settings/password   { current_password, password, confirm_password } for the signed-in admin
@@ -60,6 +61,11 @@ class Tax(BaseModel):
     free_shipping_min: float | None = Field(default=None, ge=0, allow_inf_nan=False)
 
 
+class Theme(BaseModel):
+    model_config = ConfigDict(extra="forbid")          # the shop comes from the login token, never from the body
+    theme_color: Literal["blue", "pink", "green", "purple", "orange"]
+
+
 class Boxes(BaseModel):
     """One field per dashboard box."""
     model_config = ConfigDict(extra="forbid")          # an unknown name is refused
@@ -115,7 +121,8 @@ def get_row(db: Session) -> StoreSettings:
 def out(s: StoreSettings) -> dict:
     return {"shop_type": s.shop_type, "name": s.name, "email": s.email, "phone": s.phone, "address": s.address, "city": s.city,
             "state": s.state, "pincode": s.pincode, "description": s.description,
-            "tax_rate": s.tax_rate, "shipping_fee": s.shipping_fee, "free_shipping_min": s.free_shipping_min}
+            "tax_rate": s.tax_rate, "shipping_fee": s.shipping_fee, "free_shipping_min": s.free_shipping_min,
+            "theme_color": s.theme_color}
 
 
 def layout_out(row: PanelLayout | None) -> dict:
@@ -160,6 +167,15 @@ def save_tax(body: Tax, admin: User = Depends(require_roles("admin")), db: Sessi
     s.free_shipping_min = None if body.free_shipping_min is None else money(body.free_shipping_min)
     shown = ["not set" if v is None else "%g" % v for v in (s.tax_rate, s.shipping_fee, s.free_shipping_min)]
     record(db, admin, "update", "Settings: tax and shipping", "Tax %s, shipping %s, free above %s" % tuple(shown))
+    db.commit()
+    return out(s)
+
+
+@router.patch("/theme")
+def save_theme(body: Theme, admin: User = Depends(require_roles("admin")), db: Session = Depends(get_db)):
+    s = get_row(db)
+    s.theme_color = body.theme_color
+    record(db, admin, "update", "Settings: theme colour", body.theme_color.title())
     db.commit()
     return out(s)
 
