@@ -1,0 +1,178 @@
+{
+  "sample_clothes": {
+    "status": "success",
+    "data": {
+      "items": [
+        {
+          "id": 1,
+          "name": "Cotton Kurta",
+          "category": "Women",
+          "price": 899,
+          "stock": 24
+        },
+        {
+          "id": 2,
+          "name": "Denim Jacket",
+          "category": "Men",
+          "price": 1999,
+          "stock": 8
+        },
+        {
+          "id": 3,
+          "name": "Kids T-Shirt",
+          "category": "Kids",
+          "price": 349,
+          "stock": 40
+        }
+      ],
+      "total": 3,
+      "health": "Online",
+      "stock": [
+        {
+          "label": "Cotton Kurta",
+          "count": 24
+        },
+        {
+          "label": "Denim Jacket",
+          "count": 8
+        },
+        {
+          "label": "Kids T-Shirt",
+          "count": 40
+        }
+      ]
+    }
+  },
+  "sample_products": {
+    "status": "success",
+    "data": {
+      "items": [
+        {
+          "id": 1,
+          "name": "Rice 5kg",
+          "category": "Grocery",
+          "price": 420,
+          "stock": 30
+        },
+        {
+          "id": 2,
+          "name": "Milk 1L",
+          "category": "Dairy",
+          "price": 62,
+          "stock": 55
+        },
+        {
+          "id": 3,
+          "name": "USB Cable",
+          "category": "Electronics",
+          "price": 199,
+          "stock": 12
+        },
+        {
+          "id": 4,
+          "name": "Soap",
+          "category": "Personal care",
+          "price": 45,
+          "stock": 80
+        },
+        {
+          "id": 5,
+          "name": "Apples 1kg",
+          "category": "Fruit",
+          "price": 180,
+          "stock": 18
+        },
+        {
+          "id": 6,
+          "name": "Bread",
+          "category": "Bakery",
+          "price": 40,
+          "stock": 25
+        },
+        {
+          "id": 7,
+          "name": "Curd",
+          "category": "Dairy",
+          "price": 35,
+          "stock": 20
+        },
+        {
+          "id": 8,
+          "name": "Notebook",
+          "category": "Stationery",
+          "price": 60,
+          "stock": 90
+        },
+        {
+          "id": 9,
+          "name": "Earphones",
+          "category": "Electronics",
+          "price": 499,
+          "stock": 9
+        },
+        {
+          "id": 10,
+          "name": "Atta 5kg",
+          "category": "Grocery",
+          "price": 275,
+          "stock": 22
+        },
+        {
+          "id": 11,
+          "name": "Banana 1kg",
+          "category": "Fruit",
+          "price": 55,
+          "stock": 33
+        }
+      ],
+      "total": 11,
+      "health": "Online",
+      "stock": [
+        {
+          "label": "Rice 5kg",
+          "count": 30
+        },
+        {
+          "label": "Milk 1L",
+          "count": 55
+        },
+        {
+          "label": "USB Cable",
+          "count": 12
+        },
+        {
+          "label": "Soap",
+          "count": 80
+        },
+        {
+          "label": "Apples 1kg",
+          "count": 18
+        },
+        {
+          "label": "Bread",
+          "count": 25
+        },
+        {
+          "label": "Curd",
+          "count": 20
+        },
+        {
+          "label": "Notebook",
+          "count": 90
+        },
+        {
+          "label": "Earphones",
+          "count": 9
+        },
+        {
+          "label": "Atta 5kg",
+          "count": 22
+        },
+        {
+          "label": "Banana 1kg",
+          "count": 33
+        }
+      ]
+    }
+  }
+}

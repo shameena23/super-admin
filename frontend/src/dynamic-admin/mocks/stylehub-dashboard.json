@@ -1,0 +1,175 @@
+{
+  "schema_version": "1.0",
+  "sample": true,
+  "dashboard_id": "stylehub",
+  "dashboard_name": "StyleHub Admin",
+  "theme": {
+    "mode": "light",
+    "primary_color": "#db2777"
+  },
+  "navigation": [
+    {
+      "id": "overview",
+      "label": "Overview"
+    },
+    {
+      "id": "catalogue",
+      "label": "Catalogue",
+      "children": [
+        {
+          "id": "products",
+          "label": "Clothing"
+        }
+      ]
+    }
+  ],
+  "widgets": [
+    {
+      "id": "total",
+      "type": "stat_card",
+      "title": "Total Clothing",
+      "data_source": {
+        "endpoint_id": "sample_clothes",
+        "field": "total"
+      },
+      "layout": {
+        "span": 4
+      }
+    },
+    {
+      "id": "health",
+      "type": "status_indicator",
+      "title": "Store status",
+      "data_source": {
+        "endpoint_id": "sample_clothes",
+        "field": "health"
+      },
+      "layout": {
+        "span": 4
+      }
+    },
+    {
+      "id": "note",
+      "type": "summary_card",
+      "title": "Listed items",
+      "data_source": {
+        "endpoint_id": "sample_clothes",
+        "field": "total"
+      },
+      "suffix": " items in the catalogue",
+      "layout": {
+        "span": 4
+      }
+    },
+    {
+      "id": "stock",
+      "type": "bar_chart",
+      "title": "Stock",
+      "data_source": {
+        "endpoint_id": "sample_clothes",
+        "field": "stock"
+      },
+      "x_key": "label",
+      "y_key": "count",
+      "layout": {
+        "span": 12
+      }
+    }
+  ],
+  "resources": [
+    {
+      "id": "products",
+      "label": "Clothing",
+      "operations": {
+        "view": "sample_clothes",
+        "create": "sample_clothes:create",
+        "update": "sample_clothes:update",
+        "delete": "sample_clothes:delete"
+      },
+      "columns": [
+        {
+          "key": "id",
+          "label": "ID"
+        },
+        {
+          "key": "name",
+          "label": "Name"
+        },
+        {
+          "key": "category",
+          "label": "Category",
+          "filter": true
+        },
+        {
+          "key": "price",
+          "label": "Price"
+        },
+        {
+          "key": "stock",
+          "label": "Stock"
+        }
+      ],
+      "fields": [
+        {
+          "key": "name",
+          "label": "Name",
+          "type": "text",
+          "required": true
+        },
+        {
+          "key": "category",
+          "label": "Category",
+          "type": "select",
+          "required": true,
+          "options": [
+            "Women",
+            "Men",
+            "Kids"
+          ]
+        },
+        {
+          "key": "price",
+          "label": "Price",
+          "type": "number",
+          "required": true
+        },
+        {
+          "key": "stock",
+          "label": "Stock",
+          "type": "number",
+          "required": true
+        },
+        {
+          "key": "added",
+          "label": "Added on",
+          "type": "date",
+          "required": false
+        },
+        {
+          "key": "available",
+          "label": "Available",
+          "type": "checkbox",
+          "required": false
+        },
+        {
+          "key": "details",
+          "label": "Details",
+          "type": "textarea",
+          "required": false
+        },
+        {
+          "key": "supplier_email",
+          "label": "Supplier email",
+          "type": "email",
+          "required": false
+        }
+      ],
+      "widgets": [
+        "total",
+        "health",
+        "note",
+        "stock"
+      ]
+    }
+  ]
+}

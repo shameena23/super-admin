@@ -1,0 +1,212 @@
+{
+  "schema_version": "1.0",
+  "dashboard_id": "foodora",
+  "dashboard_name": "Foodora Admin",
+  "theme": {
+    "mode": "light",
+    "primary_color": "#2563EB"
+  },
+  "navigation": [
+    {
+      "id": "overview",
+      "label": "Overview"
+    },
+    {
+      "id": "orders",
+      "label": "Orders"
+    },
+    {
+      "id": "customers",
+      "label": "Customers"
+    },
+    {
+      "id": "menu",
+      "label": "Menu"
+    },
+    {
+      "id": "employees",
+      "label": "Employees"
+    },
+    {
+      "id": "settings",
+      "label": "Settings"
+    }
+  ],
+  "widgets": [
+    {
+      "id": "orders",
+      "type": "stat_card",
+      "title": "Total Orders",
+      "data_source": {
+        "endpoint_id": "food_analytics",
+        "field": "total_orders"
+      },
+      "format": "number",
+      "layout": {
+        "span": 3
+      }
+    },
+    {
+      "id": "revenue",
+      "type": "stat_card",
+      "title": "Revenue",
+      "data_source": {
+        "endpoint_id": "food_analytics",
+        "field": "revenue"
+      },
+      "format": "currency_INR",
+      "layout": {
+        "span": 3
+      }
+    },
+    {
+      "id": "customers",
+      "type": "stat_card",
+      "title": "Customers",
+      "data_source": {
+        "endpoint_id": "food_analytics",
+        "field": "customers"
+      },
+      "format": "number",
+      "layout": {
+        "span": 3
+      }
+    },
+    {
+      "id": "pending",
+      "type": "stat_card",
+      "title": "Pending Orders",
+      "data_source": {
+        "endpoint_id": "food_analytics",
+        "field": "pending_orders"
+      },
+      "format": "number",
+      "layout": {
+        "span": 3
+      }
+    },
+    {
+      "id": "trend",
+      "type": "line_chart",
+      "title": "Weekly Revenue",
+      "data_source": {
+        "endpoint_id": "food_analytics",
+        "field": "weekly_revenue"
+      },
+      "x_key": "day",
+      "y_key": "amount",
+      "layout": {
+        "span": 6
+      }
+    },
+    {
+      "id": "status",
+      "type": "pie_chart",
+      "title": "Order Status",
+      "data_source": {
+        "endpoint_id": "food_analytics",
+        "field": "order_status"
+      },
+      "x_key": "status",
+      "y_key": "count",
+      "layout": {
+        "span": 6
+      }
+    },
+    {
+      "id": "recent",
+      "type": "table",
+      "title": "Recent Orders",
+      "data_source": {
+        "endpoint_id": "food_orders",
+        "field": "items"
+      },
+      "columns": [
+        {
+          "key": "id",
+          "label": "Order ID"
+        },
+        {
+          "key": "customer",
+          "label": "Customer"
+        },
+        {
+          "key": "amount",
+          "label": "Amount"
+        },
+        {
+          "key": "status",
+          "label": "Status"
+        }
+      ],
+      "layout": {
+        "span": 12
+      }
+    }
+  ],
+  "resources": [
+    {
+      "id": "orders",
+      "label": "Orders",
+      "operations": {
+        "view": "food_orders",
+        "create": "food_orders:create",
+        "update": "food_orders:update",
+        "delete": "food_orders:delete"
+      },
+      "columns": [
+        {
+          "key": "id",
+          "label": "Order ID"
+        },
+        {
+          "key": "customer",
+          "label": "Customer"
+        },
+        {
+          "key": "amount",
+          "label": "Amount"
+        },
+        {
+          "key": "status",
+          "label": "Status",
+          "badge": true,
+          "filter": true
+        }
+      ],
+      "fields": [
+        {
+          "key": "customer",
+          "label": "Customer",
+          "type": "text",
+          "required": true
+        },
+        {
+          "key": "amount",
+          "label": "Amount",
+          "type": "number",
+          "required": true
+        },
+        {
+          "key": "status",
+          "label": "Status",
+          "type": "select",
+          "required": true,
+          "options": [
+            "Pending",
+            "Delivered",
+            "Cancelled"
+          ]
+        }
+      ],
+      "widgets": [
+        "orders",
+        "revenue",
+        "customers",
+        "pending",
+        "trend",
+        "status"
+      ]
+    }
+  ]
+}

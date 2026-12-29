@@ -1,0 +1,205 @@
+{
+  "schema_version": "1.0",
+  "dashboard_id": "unibridge",
+  "dashboard_name": "UniBridge Admin",
+  "theme": {
+    "mode": "light",
+    "primary_color": "#2563EB"
+  },
+  "navigation": [
+    {
+      "id": "overview",
+      "label": "Overview"
+    },
+    {
+      "id": "resources",
+      "label": "Resources"
+    },
+    {
+      "id": "students",
+      "label": "Students"
+    },
+    {
+      "id": "faculty",
+      "label": "Faculty"
+    },
+    {
+      "id": "departments",
+      "label": "Departments"
+    },
+    {
+      "id": "settings",
+      "label": "Settings"
+    }
+  ],
+  "widgets": [
+    {
+      "id": "students",
+      "type": "stat_card",
+      "title": "Students",
+      "data_source": {
+        "endpoint_id": "uni_analytics",
+        "field": "students"
+      },
+      "format": "number",
+      "layout": {
+        "span": 3
+      }
+    },
+    {
+      "id": "faculty",
+      "type": "stat_card",
+      "title": "Faculty",
+      "data_source": {
+        "endpoint_id": "uni_analytics",
+        "field": "faculty"
+      },
+      "format": "number",
+      "layout": {
+        "span": 3
+      }
+    },
+    {
+      "id": "resources",
+      "type": "stat_card",
+      "title": "Resources",
+      "data_source": {
+        "endpoint_id": "uni_analytics",
+        "field": "resources"
+      },
+      "format": "number",
+      "layout": {
+        "span": 3
+      }
+    },
+    {
+      "id": "downloads",
+      "type": "stat_card",
+      "title": "Downloads",
+      "data_source": {
+        "endpoint_id": "uni_analytics",
+        "field": "downloads"
+      },
+      "format": "number",
+      "layout": {
+        "span": 3
+      }
+    },
+    {
+      "id": "trend",
+      "type": "bar_chart",
+      "title": "Weekly Downloads",
+      "data_source": {
+        "endpoint_id": "uni_analytics",
+        "field": "weekly_downloads"
+      },
+      "x_key": "day",
+      "y_key": "count",
+      "layout": {
+        "span": 6
+      }
+    },
+    {
+      "id": "types",
+      "type": "pie_chart",
+      "title": "Resource Types",
+      "data_source": {
+        "endpoint_id": "uni_analytics",
+        "field": "resource_types"
+      },
+      "x_key": "type",
+      "y_key": "count",
+      "layout": {
+        "span": 6
+      }
+    },
+    {
+      "id": "recent",
+      "type": "table",
+      "title": "Recent Resources",
+      "data_source": {
+        "endpoint_id": "uni_resources",
+        "field": "items"
+      },
+      "columns": [
+        {
+          "key": "id",
+          "label": "ID"
+        },
+        {
+          "key": "title",
+          "label": "Title"
+        },
+        {
+          "key": "subject",
+          "label": "Subject"
+        },
+        {
+          "key": "downloads",
+          "label": "Downloads"
+        }
+      ],
+      "layout": {
+        "span": 12
+      }
+    }
+  ],
+  "resources": [
+    {
+      "id": "resources",
+      "label": "Resources",
+      "operations": {
+        "view": "uni_resources",
+        "create": "uni_resources:create",
+        "update": "uni_resources:update",
+        "delete": "uni_resources:delete"
+      },
+      "columns": [
+        {
+          "key": "id",
+          "label": "ID"
+        },
+        {
+          "key": "title",
+          "label": "Title"
+        },
+        {
+          "key": "subject",
+          "label": "Subject"
+        },
+        {
+          "key": "downloads",
+          "label": "Downloads"
+        }
+      ],
+      "fields": [
+        {
+          "key": "title",
+          "label": "Title",
+          "type": "text",
+          "required": true
+        },
+        {
+          "key": "subject",
+          "label": "Subject",
+          "type": "text",
+          "required": true
+        },
+        {
+          "key": "downloads",
+          "label": "Downloads",
+          "type": "number",
+          "required": false
+        }
+      ],
+      "widgets": [
+        "students",
+        "faculty",
+        "resources",
+        "downloads",
+        "trend",
+        "types"
+      ]
+    }
+  ]
+}

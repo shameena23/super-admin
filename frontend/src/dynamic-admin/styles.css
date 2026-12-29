@@ -1,0 +1,45 @@
+.da-root{--da-bg:#f4f6fb;--da-card:#fff;--da-text:#172033;--da-muted:#64748b;--da-line:#e2e8f0;--da-side:#fff;--da-radius:14px;--da-gap:16px;
+  display:grid;grid-template:auto 1fr/230px minmax(0,1fr);min-height:100vh;background:var(--da-bg);color:var(--da-text);font:14px/1.45 system-ui,sans-serif}
+.da-root.da-dark{--da-bg:#0f172a;--da-card:#1e293b;--da-text:#e2e8f0;--da-muted:#94a3b8;--da-line:#334155;--da-side:#1e293b}
+.da-root.da-classic{--da-radius:2px;--da-side:var(--da-secondary,#1f2a44);font-family:Georgia,serif}
+.da-root.da-compact{--da-radius:6px;--da-gap:8px;font-size:12px}
+.da-root.da-collapsed{grid-template-columns:60px minmax(0,1fr)}
+.da-root *{box-sizing:border-box}
+.da-root button,.da-root input,.da-root select,.da-root textarea{font:inherit;color:inherit;background:var(--da-card);border:1px solid var(--da-line);border-radius:6px;padding:5px 9px}
+.da-root button{cursor:pointer}.da-root button:disabled{opacity:.5}
+.da-root .da-primary{background:var(--da-primary,#2563eb);border-color:transparent;color:#fff}
+.da-header{grid-column:1/-1;display:flex;align-items:center;gap:10px;padding:10px 16px;background:var(--da-card);border-bottom:3px solid var(--da-primary,#2563eb);position:relative;flex-wrap:wrap}
+.da-header img,.da-logo{width:30px;height:30px;border-radius:8px;object-fit:contain}
+.da-logo{display:grid;place-items:center;background:var(--da-primary,#2563eb);color:#fff}
+.da-pop{position:absolute;right:16px;top:100%;background:var(--da-card);border:1px solid var(--da-line);padding:12px;border-radius:8px;z-index:5}
+.da-grow{flex:1}
+.da-sidebar{background:var(--da-side);border-right:1px solid var(--da-line);padding:8px}
+.da-classic .da-sidebar,.da-root.da-classic .da-sidebar .da-nav{color:#fff}
+.da-sidebar ul{list-style:none;margin:0;padding:0}.da-sidebar ul ul{padding-left:14px}
+.da-root .da-sidebar .da-nav{display:flex;align-items:center;gap:8px;width:100%;padding:8px;border:0;background:none;text-decoration:none;border-radius:8px;color:inherit}
+.da-root .da-sidebar .da-nav.active{background:var(--da-primary,#2563eb);color:#fff}
+.da-icon{width:22px;text-align:center;font-weight:700}.da-caret{margin-left:auto}
+.da-main{padding:var(--da-gap);min-width:0}
+.da-crumbs,.da-muted{color:var(--da-muted)}.da-crumbs{margin-bottom:var(--da-gap);text-transform:capitalize}
+.da-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--da-gap)}
+.da-card{grid-column:span var(--span,12);background:var(--da-card);border:1px solid var(--da-line);border-radius:var(--da-radius);padding:var(--da-gap)}
+.da-modern .da-card{box-shadow:0 4px 16px #0f172a12}
+.da-card h2,.da-card h3{margin:0 0 8px}
+.da-stat{font-size:2em;font-weight:700;margin:0}
+.da-card svg{width:100%;max-height:200px}.da-card svg text{font-size:9px;fill:var(--da-muted)}
+.da-pie-wrap{display:flex;gap:20px;align-items:center;flex-wrap:wrap}.da-pie{width:130px;height:130px;border-radius:50%}
+.da-pie-wrap ul{list-style:none;padding:0}.da-pie-wrap i{display:inline-block;width:10px;height:10px;margin-right:6px}
+.da-root{--da-secondary:#10b981}
+.da-scroll{overflow-x:auto}
+.da-root table{width:100%;border-collapse:collapse}
+.da-root th,.da-root td{text-align:left;padding:7px;border-bottom:1px solid var(--da-line)}
+.da-root th button{border:0;padding:0;font-weight:700}
+.da-tools,.da-actions,.da-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0}
+.da-badge{padding:2px 9px;border-radius:99px;background:#64748b30}
+.da-s-delivered,.da-s-active,.da-s-online,.da-s-in{background:#16a34a35}.da-s-pending,.da-s-low{background:#f59e0b40}.da-s-cancelled,.da-s-out{background:#ef444435}
+.da-drawer{position:fixed;inset:0 0 0 auto;width:min(380px,100%);overflow:auto;background:var(--da-card);border-left:1px solid var(--da-line);padding:20px;box-shadow:-8px 0 30px #0004;z-index:10}
+.da-drawer dt{color:var(--da-muted)}.da-drawer dd{margin:0 0 8px}
+.da-form label{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.da-error{color:#dc2626}
+.da-studio{margin-bottom:var(--da-gap)}
+@media(max-width:700px){.da-grid>.da-card{grid-column:span 12}.da-root{grid-template-columns:180px minmax(0,1fr)}.da-root.da-collapsed{grid-template-columns:48px minmax(0,1fr)}.da-user{display:none}}

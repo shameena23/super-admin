@@ -1,0 +1,162 @@
+{
+  "food_analytics": {
+    "status": "success",
+    "status_code": 200,
+    "data": {
+      "total_orders": 1250,
+      "revenue": 85000,
+      "customers": 480,
+      "pending_orders": 90,
+      "weekly_revenue": [
+        {
+          "day": "Mon",
+          "amount": 9000
+        },
+        {
+          "day": "Tue",
+          "amount": 11000
+        },
+        {
+          "day": "Wed",
+          "amount": 10000
+        },
+        {
+          "day": "Thu",
+          "amount": 12000
+        },
+        {
+          "day": "Fri",
+          "amount": 13000
+        },
+        {
+          "day": "Sat",
+          "amount": 15000
+        },
+        {
+          "day": "Sun",
+          "amount": 15000
+        }
+      ],
+      "order_status": [
+        {
+          "status": "Delivered",
+          "count": 1100
+        },
+        {
+          "status": "Pending",
+          "count": 90
+        },
+        {
+          "status": "Cancelled",
+          "count": 60
+        }
+      ]
+    }
+  },
+  "food_orders": {
+    "status": "success",
+    "status_code": 200,
+    "data": {
+      "items": [
+        {
+          "id": 3483,
+          "customer": "Demo Customer A",
+          "amount": 450,
+          "status": "Pending"
+        },
+        {
+          "id": 3484,
+          "customer": "Demo Customer B",
+          "amount": 780,
+          "status": "Delivered"
+        },
+        {
+          "id": 3485,
+          "customer": "Demo Customer C",
+          "amount": 220,
+          "status": "Cancelled"
+        }
+      ]
+    }
+  },
+  "uni_analytics": {
+    "status": "success",
+    "status_code": 200,
+    "data": {
+      "students": 840,
+      "faculty": 45,
+      "resources": 320,
+      "downloads": 2450,
+      "weekly_downloads": [
+        {
+          "day": "Mon",
+          "count": 110
+        },
+        {
+          "day": "Tue",
+          "count": 145
+        },
+        {
+          "day": "Wed",
+          "count": 120
+        },
+        {
+          "day": "Thu",
+          "count": 180
+        },
+        {
+          "day": "Fri",
+          "count": 160
+        },
+        {
+          "day": "Sat",
+          "count": 90
+        },
+        {
+          "day": "Sun",
+          "count": 75
+        }
+      ],
+      "resource_types": [
+        {
+          "type": "Notes",
+          "count": 160
+        },
+        {
+          "type": "PPT",
+          "count": 100
+        },
+        {
+          "type": "Question Bank",
+          "count": 60
+        }
+      ]
+    }
+  },
+  "uni_resources": {
+    "status": "success",
+    "status_code": 200,
+    "data": {
+      "items": [
+        {
+          "id": 101,
+          "title": "Unit 3 Notes",
+          "subject": "IVA",
+          "downloads": 42
+        },
+        {
+          "id": 102,
+          "title": "Python Basics",
+          "subject": "Programming",
+          "downloads": 68
+        },
+        {
+          "id": 103,
+          "title": "SQL Practice",
+          "subject": "DBMS",
+          "downloads": 35
+        }
+      ]
+    }
+  }
+}
