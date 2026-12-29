@@ -1,12 +1,18 @@
 {
-  "framework": null,
+  "framework": "vite",
   "rewrites": [
-    {"source": "/:page(accept-invite|reset-password|verify-email)", "destination": "/index.html"},
-    {"source": "/api/:path*", "destination": "https://super-admin-dlu4.onrender.com/api/:path*"}
+    {
+      "source": "/api/:path*",
+      "destination": "https://super-admin-dlu4.onrender.com/api/:path*"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
   ],
-  "installCommand": "",
-  "buildCommand": "",
-  "outputDirectory": ".",
+  "installCommand": "npm ci",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
   "headers": [
     {
       "source": "/(.*)",

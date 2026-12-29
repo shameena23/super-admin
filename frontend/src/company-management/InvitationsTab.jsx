@@ -1,0 +1,63 @@
+import React,{useState,useRef} from 'react'
+import {demo} from './api'
+import {Field,Choices,Table,Select,search,match,names,status} from './Controls'
+import CompanyAuth from './CompanyAuth'
+
+export function AcceptInvite(props) {
+  return <CompanyAuth {...props} page="accept-invite"/>
+}
+
+function InviteLink({link,dismiss}) {
+  const input=useRef(null)
+  const [notice,setNotice]=useState('')
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(link)
+      setNotice('Link copied.')
+    } catch {
+      input.current?.select()
+      setNotice('Copy the selected link manually.')
+    }
+  }
+  return <section><h3>Invitation created</h3>
+    <p>Share this single-use link with the employee; it is shown only once.</p>
+    <input ref={input} readOnly value={link} aria-label="Invitation link" autoComplete="off"/>
+    <div className="line"><button onClick={copy}>Copy Link</button>
+      <button className="plain" onClick={dismiss}>Dismiss</button>
+      {notice&&<span role="status">{notice}</span>}</div>
+  </section>
+}
+
+export default function InvitationsTab({groups,invitations,save,date,link,dismiss}) {
+  const [email,setEmail]=useState('')
+  const [ids,set]=useState([])
+  const [q,query]=useState('')
+  const [filter,setFilter]=useState('')
+  function actions(i) {
+    if(i.status!=='pending')return '—'
+    const path='invitations/'+encodeURIComponent(i.id)
+    return <div className="line">
+      {demo&&<button className="plain" onClick={()=>{
+        const name=window.prompt('New employee name')?.trim()
+        if(name)save(path+'/mock-accept','POST',{name})
+      }}>Mock accept</button>}
+      <button className="danger" onClick={()=>{
+        if(window.confirm('Cancel invitation for '+i.email+'?'))save(path,'PATCH',{status:'cancelled'})
+      }}>Cancel</button>
+    </div>
+  }
+  return <>
+    {link&&<InviteLink link={link} dismiss={dismiss}/>}
+    <form onSubmit={e=>{e.preventDefault();save('invitations','POST',{email,groups:ids})}}>
+      <h3>Invite employee</h3><p>Invitations expire after seven days.</p>
+      <Field required type="email" label="Work email" value={email} set={setEmail}/>
+      <Choices label="Starting groups" items={groups} value={ids} set={set}/>
+      <button>Create invitation</button>
+    </form>
+    <h3>Invitation history</h3><div className="line">{search(q,query)}
+      <Select label="Status" options={[[ '', 'All statuses'],'pending','accepted','cancelled','expired']} value={filter} set={setFilter}/></div>
+    <Table heads={['Email','Groups','Created','Expires','Status','Actions']} rows={invitations
+      .filter(i=>match(q,i.email)&&(!filter||filter===i.status)).sort((a,b)=>b.created_at.localeCompare(a.created_at))
+      .map(i=>[i.id,i.email,names(groups,i),date(i.created_at),date(i.expires_at),status(i.status),actions(i)])}/>
+  </>
+}

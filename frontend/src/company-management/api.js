@@ -1,33 +1,37 @@
-// The Vercel rewrite keeps the backend's Strict session cookie first-party.
-const render = 'https://super-admin-dlu4.onrender.com/api'
-const local = ['localhost','127.0.0.1'].includes(location.hostname) && location.protocol === 'http:'
-const defaultBase = local ? 'http://'+location.hostname+':8002/api' :
-  location.protocol === 'https:' ? '/api' : render
-const base = (window.API_BASE_URL || defaultBase).replace(/\/$/, '')
-let bearer = ''
+const base = (import.meta.env.VITE_COMPANY_API_URL || 'http://localhost:8002/api').replace(/\/+$/, '')
+export const demo = import.meta.env.DEV && import.meta.env.VITE_COMPANY_MOCK_ACCEPT === 'true'
+  && ['localhost','127.0.0.1'].includes(location.hostname)
+  && ['localhost','127.0.0.1'].includes(new URL(base, location.origin).hostname)
+const key = 'cm_sso_token'
+let bearer = sessionStorage.getItem(key) || ''
+
+export function setSSO(token) {
+  clearTimeout(timer)
+  generation++
+  bearer = token
+  if (token) sessionStorage.setItem(key,token)
+  else sessionStorage.removeItem(key)
+}
+
 let generation = 0
 let timer
 
 export function endSession() {
-  clearTimeout(timer)
-  generation++
-  bearer = ''
-  window.dispatchEvent(new Event('admin-logout'))
+  setSSO('')
+  window.dispatchEvent(new Event('cm-logout'))
 }
 
 export async function login(data, employee = false) {
   const result = await request(employee ? 'employee/login' : 'auth/login', 'POST', data)
   if (!result?.expires_in) throw Error('Unexpected login response')
-  generation++
-  bearer = result.token || ''
-  clearTimeout(timer)
+  setSSO(result.token || '')
   timer = setTimeout(endSession, result.expires_in * 1000)
 }
 
 export async function request(path, method = 'GET', data) {
   const current = generation
   const headers = {}
-  if (bearer) headers.Authorization = 'Bearer ' + bearer
+  if (bearer && !['auth/login','employee/login'].includes(path)) headers.Authorization = 'Bearer ' + bearer
   if (data !== undefined) headers['Content-Type'] = 'application/json'
   let response
   for (let attempt = 0; attempt < 2; attempt++) {
