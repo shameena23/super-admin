@@ -18,6 +18,7 @@ export default function PortalPreviewPage({ onToast }) {
   const [syncError, setSyncError] = useState("");
   const [epSearch, setEpSearch] = useState("");
   const [epFilter, setEpFilter] = useState("");
+  const [openingWorkspace, setOpeningWorkspace] = useState(false);
 
   const loadPortal = useCallback(async () => {
     if (!getConfig().customerToken) {
@@ -60,6 +61,30 @@ export default function PortalPreviewPage({ onToast }) {
 
   const activeState = liveData.portal_state;
   const app = liveData.application;
+  const approvedCount = endpoints.filter((e) => e.status === "approved").length;
+  const workspaceUrl = import.meta.env.VITE_COMPANY_WORKSPACE_URL || "http://localhost:5173";
+
+  async function handleOpenWorkspace() {
+    setOpeningWorkspace(true);
+    const tab = window.open("about:blank", "_blank");
+    try {
+      const res = await api.portalSyncCompany(app.id);
+      const url = res?.workspace_token
+        ? `${workspaceUrl}/#/dashboard?sso=${encodeURIComponent(res.workspace_token)}`
+        : workspaceUrl;
+      if (tab) {
+        tab.opener = null;
+        tab.location.href = url;
+      } else {
+        window.location.href = url;
+      }
+    } catch (err) {
+      if (tab) tab.close();
+      onToast(err.message, "error");
+    } finally {
+      setOpeningWorkspace(false);
+    }
+  }
 
   async function handleDiscover(e) {
     e.preventDefault();
@@ -150,6 +175,15 @@ export default function PortalPreviewPage({ onToast }) {
             </p>
           </div>
           <div className="actions">
+            {activeState === "approved" && approvedCount > 0 && (
+              <button
+                className="btn btn-primary btn-sm"
+                onClick={handleOpenWorkspace}
+                disabled={openingWorkspace}
+              >
+                {openingWorkspace ? "Syncing..." : "Open Company Workspace \u2192"}
+              </button>
+            )}
             <Link className="btn btn-sm" to={`/portal/${liveData.customer.id}`}>&larr; My Businesses</Link>
             <button className="btn btn-sm" onClick={loadPortal}>Refresh Status</button>
             <button className="btn btn-danger btn-sm" onClick={() => { clearCustomerToken(); navigate("/signin"); }}>Sign Out</button>

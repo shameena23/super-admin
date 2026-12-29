@@ -1,0 +1,39 @@
+services:
+  - type: web
+    name: super-admin-api
+    runtime: python
+    autoDeployTrigger: "off"
+    buildCommand: pip install -r company_management/requirements.txt
+    startCommand: uvicorn company_management.main:app --host 0.0.0.0 --port $PORT --no-proxy-headers
+    healthCheckPath: /health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: APP_URL
+        value: https://super-admin-three-omega.vercel.app
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_FROM
+        sync: false
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false
+      - key: CORS_ORIGINS
+        value: https://super-admin-three-omega.vercel.app
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        value: "4000"
+      - key: DB_NAME
+        sync: false
+      - key: APPROVED_PRODUCTION_DB
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_SSL_CA
+        value: certs/isrgrootx1.pem
+      - key: DB_SSL_VERIFY
+        value: "true"

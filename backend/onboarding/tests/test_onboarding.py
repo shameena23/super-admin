@@ -9,7 +9,7 @@ from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
 BACKEND_DIR = Path(__file__).resolve().parents[2]
-CUSTOMER_DIR = BACKEND_DIR / "customer"
+CUSTOMER_DIR = BACKEND_DIR / "api_integration"
 if str(CUSTOMER_DIR) not in sys.path:
     sys.path.insert(0, str(CUSTOMER_DIR))
 
@@ -38,7 +38,7 @@ def isolated_sql_db(monkeypatch):
 
     if str(BACKEND_DIR) not in sys.path:
         sys.path.insert(0, str(BACKEND_DIR))
-    import main as combined_main  # noqa: E402
+    import dev_api_integration as combined_main  # noqa: E402
 
     Base.metadata.create_all(bind=test_engine)
     yield combined_main.app

@@ -1,7 +1,6 @@
+import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
-
-from superadmin_sdk import SuperAdmin
 
 
 def test_openapi_and_postman_import(client, admin_headers):
@@ -73,6 +72,7 @@ def test_openapi_and_postman_import(client, admin_headers):
 
 
 def test_python_sdk_fastapi_adapter_sanitizes_metadata():
+    SuperAdmin = pytest.importorskip("superadmin_sdk").SuperAdmin
     customer_app = FastAPI(title="Demo Customer Service")
 
     @customer_app.get("/api/items")

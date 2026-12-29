@@ -82,6 +82,8 @@ def _ensure_missing_columns() -> None:
         },
         "api_credentials": {
             "name": "VARCHAR(100) NOT NULL DEFAULT 'Default Key'",
+            "encrypted_secret": "TEXT NULL",
+            "secret_mask": "VARCHAR(64) NULL",
         },
     }
     with engine.begin() as conn:
@@ -99,6 +101,12 @@ def _ensure_missing_columns() -> None:
                 if col["name"] == "application_id" and not col.get("nullable", True):
                     conn.execute(
                         text("ALTER TABLE customer_accounts MODIFY COLUMN application_id VARCHAR(36) NULL")
+                    )
+        if insp.has_table("api_credentials"):
+            for col in insp.get_columns("api_credentials"):
+                if col["name"] == "environment_variable" and not col.get("nullable", True):
+                    conn.execute(
+                        text("ALTER TABLE api_credentials MODIFY COLUMN environment_variable VARCHAR(120) NULL")
                     )
 
 

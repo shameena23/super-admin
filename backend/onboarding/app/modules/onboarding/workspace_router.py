@@ -9,6 +9,7 @@ from app.modules.applications.repository import get_application_by_id
 
 from ...core.security import require_customer
 from .company_sync import sync_approved_operations_to_company
+from .service import get_portal_status
 
 router = APIRouter(prefix="/api/portal", tags=["Company Workspace"])
 
@@ -37,7 +38,8 @@ def sync_company_operations(
 ):
     app_data = _require_approved_app(claims, app_id)
     endpoints = list_endpoints(app_data["id"], status="approved")
-    return sync_approved_operations_to_company(app_data, endpoints)
+    customer = get_portal_status(claims["sub"])["customer"]
+    return sync_approved_operations_to_company(app_data, endpoints, customer, create_session=True)
 
 
 @router.get("/workspace/operations")

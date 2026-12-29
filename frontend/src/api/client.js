@@ -75,7 +75,7 @@ export const api = {
   portalListCredentials: (appId) => request(`/api/portal/credentials${appId ? `?app_id=${appId}` : ""}`, {}, "customer"),
   portalSaveCredentials: (body, appId) => request(`/api/portal/credentials${appId ? `?app_id=${appId}` : ""}`, { method: "PUT", body: JSON.stringify(body) }, "customer"),
   portalDeleteCredential: (id, appId) => request(`/api/portal/credentials/${id}${appId ? `?app_id=${appId}` : ""}`, { method: "DELETE" }, "customer"),
-  portalSyncCompany: () => request("/api/portal/sync-company", { method: "POST" }, "customer"),
+  portalSyncCompany: (appId) => request(`/api/portal/sync-company${appId ? `?app_id=${appId}` : ""}`, { method: "POST" }, "customer"),
   portalWorkspaceOps: () => request("/api/portal/workspace/operations", {}, "customer"),
   portalExecuteEndpoint: (id, body) => request(`/api/portal/workspace/execute/${id}`, { method: "POST", body: JSON.stringify(body) }, "customer"),
   listApps: () => request("/api/applications/"),

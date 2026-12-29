@@ -116,7 +116,7 @@ def execute_http_request(prepared: dict) -> dict:
             endpoint, start_time, success=False, error_code="CONNECTION_ERROR"
         )
         raise ConnectorError(
-            message="Unable to connect to customer backend",
+            message="Unable to connect to your backend server. Make sure it is running.",
             error_code="CONNECTION_ERROR",
             status_code=503,
         ) from None
@@ -129,8 +129,14 @@ def execute_http_request(prepared: dict) -> dict:
             status_code=customer_status,
             error_code="CUSTOMER_HTTP_ERROR",
         )
+        msg = (
+            f"Backend rejected the request (HTTP {customer_status}). "
+            "Please add or update your API key in Step 3: API Credentials."
+            if customer_status in (401, 403)
+            else f"Customer API returned HTTP {customer_status}."
+        )
         raise ConnectorError(
-            message="Customer API returned an unsuccessful response",
+            message=msg,
             error_code="CUSTOMER_HTTP_ERROR",
             status_code=502,
             customer_status_code=customer_status,

@@ -25,6 +25,7 @@ from app.modules.unified_discovery.schemas import UnifiedDiscoveryRequest
 from app.modules.unified_discovery.service import discover_apis
 
 from ...core.security import require_customer
+from .company_sync import sync_approved_operations_to_company
 from .schemas import (
     CreateCompanyRequest,
     CustomerLoginRequest,
@@ -143,10 +144,16 @@ def portal_endpoints(app_id: str | None = Query(default=None), claims: dict = De
     return list_endpoints(app_data["id"])
 
 
+def _auto_sync_company(app_data: dict, customer: dict | None = None) -> None:
+    approved = list_endpoints(app_data["id"], status="approved")
+    sync_approved_operations_to_company(app_data, approved, customer)
+
+
 @router.post("/endpoints/approve-all-get")
 def portal_approve_all_get(app_id: str | None = Query(default=None), claims: dict = Depends(require_customer)):
     app_data = _resolve_owned_app(claims, app_id)
-    plan = get_portal_status(claims["sub"])["plan"]
+    portal = get_portal_status(claims["sub"])
+    plan = portal["plan"]
     max_ep = plan.get("max_endpoints")
     endpoints = list_endpoints(app_data["id"], status="pending")
     get_ids = [ep["id"] for ep in endpoints if ep["method"] == "GET"]
@@ -163,7 +170,7 @@ def portal_approve_all_get(app_id: str | None = Query(default=None), claims: dic
 
     if not get_ids:
         return {"message": "No pending GET endpoints", "successful_count": 0}
-    return bulk_change_endpoint_status(
+    result = bulk_change_endpoint_status(
         BulkEndpointStatusUpdate(
             application_id=app_data["id"],
             endpoint_ids=get_ids,
@@ -171,6 +178,8 @@ def portal_approve_all_get(app_id: str | None = Query(default=None), claims: dic
             reason="Bulk-approved GET endpoints by Company Admin",
         )
     )
+    _auto_sync_company(app_data, portal["customer"])
+    return result
 
 
 @router.patch("/endpoints/{endpoint_id}/status")
@@ -185,8 +194,9 @@ def portal_set_endpoint_status(
     if not ep or ep["application_id"] != app_data["id"]:
         raise HTTPException(status_code=404, detail="Endpoint not found")
 
+    portal = get_portal_status(claims["sub"])
     if payload.status == "approved" and ep.get("status") != "approved":
-        plan = get_portal_status(claims["sub"])["plan"]
+        plan = portal["plan"]
         max_ep = plan.get("max_endpoints")
         if max_ep is not None:
             approved_count = len(list_endpoints(app_data["id"], status="approved"))
@@ -196,7 +206,9 @@ def portal_set_endpoint_status(
                     detail=f"{plan['name']} allows up to {max_ep} active endpoints. Upgrade to Pro for unlimited.",
                 )
 
-    return change_endpoint_status(endpoint_id, payload)
+    result = change_endpoint_status(endpoint_id, payload)
+    _auto_sync_company(app_data, portal["customer"])
+    return result
 
 
 @router.patch("/endpoints/{endpoint_id}/write-permission")
