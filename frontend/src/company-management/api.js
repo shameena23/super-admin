@@ -23,6 +23,7 @@ export function endSession() {
 
 export async function login(data, employee = false) {
   const result = await request(employee ? 'employee/login' : 'auth/login', 'POST', data)
+  if (employee && result?.companies) return result.companies
   if (!result?.expires_in) throw Error('Unexpected login response')
   setSSO(result.token || '')
   timer = setTimeout(endSession, result.expires_in * 1000)

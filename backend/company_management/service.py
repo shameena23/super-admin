@@ -6,6 +6,7 @@ from uuid import uuid4
 from fastapi import HTTPException
 from .models import Employee, Group, Invitation, Settings
 from .audit import record
+from .capacity import seats
 
 def catalog(db):
     if not hasattr(db, "_catalog"):
@@ -91,10 +92,10 @@ def save_group(db, data, key=None):
     grants = pairs(data.permissions, catalog(db))
     if key is None:
         key = str(uuid4())
-        db.insert("groups", id=key, name=data.name)
+        db.insert("groups", id=key, name=data.name, role_type=data.role_type)
     else:
         db.one("groups", id=key)
-        db.update("groups", key, name=data.name)
+        db.update("groups", key, **data.model_dump(exclude={"permissions"}, exclude_unset=True))
     replace_grants(db, "group_permissions", "group_id", key, grants)
     return find(groups(db), key)
 
@@ -107,7 +108,14 @@ def find(items, key):
 
 
 def remove_record(db, table, key):
-    db.one(table, id=key)
+    if table == "employees" and not db.testing:
+        if not db.run("SELECT id FROM employees WHERE company_id=%s AND id=%s FOR UPDATE",
+                      db.company, key):
+            raise HTTPException(404, "Record not found in this company")
+    else:
+        db.one(table, id=key)
+    if table == "employees":
+        seats(db, "release")
     if table == "groups":
         for link in ("employee_groups", "invitation_groups", "group_permissions"):
             db.remove(link, "group_id", key)
@@ -186,6 +194,46 @@ def invitations(db):
                        groups=links[row["id"]]) for row in db.rows("invitations")]
 
 
+def expiry(db):
+    rows = db.rows("company_settings")
+    return now() + timedelta(days=rows[0].get("invite_days", 7) if rows else 7)
+
+
+def resend(db, key, token_hash):
+    # Serialize token rotation against public acceptance, which locks this same row.
+    if not db.testing:
+        db.run("SELECT id FROM invitations WHERE company_id=%s AND id=%s FOR UPDATE",db.company,key)
+    invitation = find(invitations(db), key)
+    if invitation.status not in ("pending", "expired"):
+        raise HTTPException(409, "Invitation cannot be resent")
+    if db.rows("employees", email=invitation.email) or any(
+            r["id"] != key for r in db.rows("invitations", pending_email=invitation.email)):
+        raise HTTPException(409, "Employee or pending invitation already exists")
+    db.update("invitations", key, invite_token_hash=token_hash, pending_email=invitation.email,
+              status="pending", expires_at=expiry(db))
+    return find(invitations(db), key)
+
+
+def bulk_employees(db, data):
+    check_groups(db, data.group_ids)
+    selected = [db.one("employees", id=key) for key in data.employee_ids]
+    if any(row.get("is_owner") for row in selected):
+        raise HTTPException(403, "Owners cannot be changed in bulk")
+    for row in selected:
+        key = row["id"]
+        if data.status and row["status"] != data.status:
+            db.update("employees", key, status=data.status)
+            record(db, "employees", data.status, key)
+        if data.group_ids:
+            existing = {r["group_id"] for r in db.rows("employee_groups", employee_id=key)}
+            new = set(data.group_ids) - existing
+            for group in sorted(new):
+                db.insert("employee_groups", employee_id=key, group_id=group)
+            if new:
+                record(db, "employees", "assign", key, groups=sorted(existing | new))
+    return {"selected":len(selected)}
+
+
 def invite(db, data, token_hash=None):
     check_groups(db, data.groups)
     if db.rows("employees", email=data.email):
@@ -193,7 +241,7 @@ def invite(db, data, token_hash=None):
     expire(db)
     key = str(uuid4())
     db.insert("invitations", id=key, email=data.email, pending_email=data.email, invite_token_hash=token_hash,
-              status="pending", created_at=now(), expires_at=now()+timedelta(days=7))
+              role_type=data.role_type, status="pending", created_at=now(), expires_at=expiry(db))
     for group in data.groups:
         db.insert("invitation_groups", invitation_id=key, group_id=group)
     return find(invitations(db), key)
@@ -204,9 +252,10 @@ def transition(db, key, acceptance=None, credentials=None):
     if invitation.status != "pending":
         raise HTTPException(409, "Only pending invitations can change")
     if acceptance:
+        seats(db, "allocate")
         employee = str(uuid4())
         db.insert("employees", id=employee, name=acceptance.name,
-                  email=invitation.email, status="active", created_at=now(), **(credentials or {}))
+                  email=invitation.email, role_type=invitation.role_type, status="active", created_at=now(), **(credentials or {}))
         assign(db, employee, invitation.groups)
         grants = grant_index(db,"group_permissions","group_id")
         requested = {(r,op) for r,ops in catalog(db).items() for op in ops
@@ -222,4 +271,4 @@ def transition(db, key, acceptance=None, credentials=None):
 def settings(db):
     row = db.one("company_settings")
     return Settings(name=db.one("companies")["name"],
-                    **{k: row[k] for k in Settings.model_fields if k != "name"})
+                    **{k: row[k] for k in Settings.model_fields if k in row and k != "name"})

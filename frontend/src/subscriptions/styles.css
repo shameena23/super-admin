@@ -1,0 +1,47 @@
+.subscriptions {
+  --sub-bg:var(--bg,#f6f8fc);--sub-card:var(--paper,#fff);--sub-ink:var(--ink,#19253e);
+  --sub-muted:var(--muted,#54647a);--sub-border:var(--border,#dde4ef);
+  --sub-action:var(--action,#4f46e5);--sub-accent:var(--highlight,#4338ca);
+  background:var(--sub-bg);color:var(--sub-ink);font:15px/1.55 system-ui,sans-serif;
+  padding:clamp(14px,4vw,48px);min-height:100%;overflow-wrap:anywhere
+}
+.subscriptions * {box-sizing:border-box}
+.subscriptions> * {max-width:1140px;margin-inline:auto}
+.subscriptions h1,.subscriptions h2,.subscriptions h3 {line-height:1.25;letter-spacing:-.025em}
+.subscriptions h1 {margin:6px 0 20px;font-size:clamp(26px,4vw,36px)}
+.subscriptions h2 {font-size:20px;margin:0 0 10px}
+.subscriptions header small {color:var(--sub-accent);font-weight:750;letter-spacing:.12em}
+.subscriptions nav,.subscriptions .sub-actions {display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-block:14px}
+.subscriptions .sub-actions h2 {margin:0 auto 0 0}
+.subscriptions section {background:var(--sub-card);padding:clamp(14px,2vw,26px);margin-block:16px;border-radius:16px;border:1px solid var(--sub-border);box-shadow:0 5px 20px #13204306;min-width:0}
+.subscriptions .sub-hero {background:linear-gradient(110deg,color-mix(in srgb,var(--sub-action) 9%,var(--sub-card)),var(--sub-card))}
+.subscriptions .sub-hero h2,.subscriptions strong {font-size:24px;font-weight:720}
+.subscriptions .sub-grid,.subscriptions dl {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:14px}
+.subscriptions dl {margin-block:24px}
+.subscriptions dd {margin:3px 0;font-weight:650}
+.subscriptions dt,.subscriptions p {color:var(--sub-muted)}
+.subscriptions .sub-grid section {margin:0}
+.subscriptions .sub-status {display:inline-block;white-space:nowrap;padding:4px 10px;border-radius:20px;background:var(--sub-bg);color:var(--sub-muted);font-size:13px;font-weight:650;text-transform:capitalize}
+.subscriptions :is([data-status=active],[data-status=verified],[data-status=trialing]) {background:#def7ed;color:#096342}
+.subscriptions :is([role=alert],[data-status=failed],[data-status=expired]) {background:#fff1ed;color:#982b19;padding:10px 14px;border-radius:10px}
+.subscriptions [role=status] {color:var(--sub-accent);font-weight:600}
+.subscriptions a {color:var(--sub-accent);font-weight:600}
+.subscriptions button,.subscriptions nav a,.subscriptions input {font:inherit;border:1px solid var(--sub-border);padding:9px 14px;border-radius:10px;color:inherit;background:var(--sub-card);max-width:100%}
+.subscriptions button,.subscriptions nav a {font-weight:600;cursor:pointer;text-decoration:none;text-transform:capitalize}
+.subscriptions :is(button,nav a):hover {border-color:var(--sub-action)}
+.subscriptions .sub-primary,.subscriptions nav a[aria-current] {background:var(--sub-action);color:white;border-color:transparent}
+.subscriptions button:disabled {opacity:.6;cursor:default}
+.subscriptions :focus-visible {outline:2px solid var(--sub-accent);outline-offset:3px}
+.subscriptions fieldset {border:0;margin:0;padding:0;min-width:0}
+.subscriptions label {font-weight:600}
+.subscriptions label input:not([type=checkbox]) {display:block;width:100%;margin-top:6px;font-weight:400}
+.subscriptions progress {width:100%;accent-color:var(--sub-action)}
+.subscriptions .sub-scroll {overflow:auto}
+.subscriptions table {width:100%;border-collapse:collapse;text-align:left}
+.subscriptions th,.subscriptions td {min-width:132px;padding:14px 10px;border-bottom:1px solid var(--sub-border)}
+.subscriptions th {font-weight:650;background:var(--sub-bg)}
+.subscriptions table strong {font-size:18px}
+@media(max-width:540px) {
+  .subscriptions nav a {flex:1 1 40%;text-align:center}
+  .subscriptions button,.subscriptions input {font-size:16px}
+}

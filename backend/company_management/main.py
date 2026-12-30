@@ -9,7 +9,7 @@ from pydantic import Field, SecretStr
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
-from . import auth, audit, business, db, employee_auth, mail, models as m, service as s
+from . import auth, audit, business, capacity, db, employee_auth, mail, models as m, service as s
 
 def local_development():
     return os.getenv("APP_ENV") == "development" and not any(
@@ -31,7 +31,11 @@ def transaction(company=Depends(auth.owner)):
     connection = None
     try:
         connection = db.connect()
-        connection.begin()
+        if db.production():
+            connection.begin()
+        else:
+            with connection.cursor() as cursor:
+                cursor.execute("BEGIN PESSIMISTIC")
         store = db.Store(connection, company)
         # Serialize related writes, including invitation expiry, within one tenant.
         if not store.run("SELECT company_id FROM companies WHERE company_id=%s FOR UPDATE", company):
@@ -58,8 +62,24 @@ Database = Annotated[db.Store, Depends(attributed)]
 @api.get("/monitoring")
 def monitoring(store: Database, employee: str = "", group: str = "", action: str = "",
                status: str = "", day: date | None = Query(None, alias="date",lt=date.max),
+               start: date | None = None, end: date | None = Query(None,lt=date.max),
                limit: int = Query(100,ge=1,le=200), offset: int = Query(0,ge=0)):
-    return audit.events(store,employee,group,action,status,day,limit,offset)
+    if (day and (start or end)) or (start and end and start > end):
+        raise HTTPException(422, "Choose one valid date range")
+    return audit.events(store,employee,group,action,status,day,limit,offset,start,end)
+
+
+@api.get("/notifications")
+def notifications(store: Database):
+    if not s.settings(store).notifications_enabled:
+        return []
+    return store.run(
+        "SELECT id,operation_id,target_id,created_at FROM audit_logs WHERE company_id=%s "
+        "AND status='success' AND operation_id IN ('invitations.create','invitations.resend',"
+        "'invitations.accept','invitations.cancel','invitations.expire','employees.permissions',"
+        "'employees.assign','groups.permissions','employees.active','employees.inactive',"
+        "'employees.suspended','company.active','company.inactive','subscription.warning') "
+        "ORDER BY created_at DESC,id DESC LIMIT 20",store.company)
 
 
 def health() -> dict[str, str]:
@@ -157,6 +177,11 @@ def employees(store: Database) -> list[m.Employee]:
     return s.employees(store)
 
 
+@api.post("/employees/bulk")
+def bulk(store: Database, data: m.BulkEmployees):
+    return s.bulk_employees(store,data)
+
+
 @api.get("/employees/{key}")
 def employee(store: Database, key: str) -> m.Employee:
     result = s.find(s.employees(store), key)
@@ -166,12 +191,14 @@ def employee(store: Database, key: str) -> m.Employee:
 
 @api.put("/employees/{key}")
 def profile(store: Database, key: str, data: m.Profile) -> m.Employee:
-    store.one("employees", id=key)
+    previous = store.one("employees", id=key)
     s.expire(store)
     if store.rows("invitations", pending_email=data.email):
         raise HTTPException(409,"Pending invitation uses this email")
     store.update("employees", key, **data.model_dump())
     audit.record(store,"employees","update",key)
+    if previous["status"] != data.status:
+        audit.record(store,"employees",data.status,key)
     return s.find(s.employees(store),key)
 
 
@@ -213,12 +240,23 @@ class CreatedInvitation(m.Invitation):
 
 @api.post("/invitations",status_code=201,response_model_exclude_none=True)
 def invite(store: Database, data: m.Invite, tasks: BackgroundTasks, request: Request) -> CreatedInvitation:
+    return issue(store, data, tasks, request)
+
+
+@api.post("/invitations/{key}/resend", response_model_exclude_none=True)
+def resend(store: Database, key: str, tasks: BackgroundTasks, request: Request) -> CreatedInvitation:
+    return issue(store, key, tasks, request)
+
+
+def issue(store, data, tasks, request):
     token = None
     if not request.app.state.disposable:
         base = mail.app_url()
         token = secrets.token_urlsafe(32)
-    result = s.invite(store,data,auth.digest(token) if token else None)
-    audit.record(store,"invitations","create",result.id,groups=result.groups)
+    renew = isinstance(data, str)
+    result = (s.resend if renew else s.invite)(store,data,auth.digest(token) if token else None)
+    capacity.seats(store, "check")
+    audit.record(store,"invitations","resend" if renew else "create",result.id,groups=result.groups)
     if token:
         tasks.add_task(mail.deliver, result.email, token, "accept-invite")
         return CreatedInvitation(**result.model_dump(),invite_link=f"{base}/#/accept-invite?token={token}")
@@ -230,11 +268,22 @@ class AcceptInvite(auth.Token):
     password: SecretStr = Field(min_length=12,max_length=256)
 
 
+def invitation_info(data: auth.Token):
+    with auth.database() as store:
+        rows = store.run("SELECT c.name AS company_name FROM invitations i JOIN companies c "
+                         "ON c.company_id=i.company_id WHERE i.invite_token_hash=%s "
+                         "AND i.status='pending' AND i.expires_at>%s",
+                         auth.digest(data.token.get_secret_value()),s.now())
+        if len(rows) != 1:
+            raise HTTPException(400, "Invalid or expired invitation")
+        return rows[0]
+
+
 def accept_invite(data: AcceptInvite):
     name = data.full_name.strip()
     if not name:
         raise HTTPException(422,"Full name required")
-    with auth.database() as store:
+    with auth.database(pessimistic=True) as store:
         rows = store.run("SELECT company_id,id FROM invitations WHERE invite_token_hash=%s "
                          "AND status='pending' AND expires_at>%s"+auth.locking(store),
                          auth.digest(data.token.get_secret_value()),s.now())
@@ -242,7 +291,8 @@ def accept_invite(data: AcceptInvite):
             raise HTTPException(400,"Invalid or expired invitation")
         store.company = rows[0]["company_id"]
         s.transition(store, rows[0]["id"], m.Acceptance(name=name),auth.new_hash(data))
-    return {"status":"accepted"}
+        return {"status":"accepted", "company_name":store.one("companies")["name"],
+                "company_id":store.company}
 
 
 @api.get("/invitations/{key}")
@@ -269,9 +319,11 @@ def settings(store: Database) -> m.Settings:
 
 @api.put("/settings")
 def save_settings(store: Database, data: m.Settings) -> m.Settings:
-    store.one("company_settings")
+    previous = store.one("company_settings")
     store.update("companies", name=data.name)
-    store.update("company_settings", **data.model_dump(exclude={"name"}))
+    store.update("company_settings", **data.model_dump(exclude={"name"},exclude_unset=True))
+    if "company_status" in data.model_fields_set and previous.get("company_status","active") != data.company_status:
+        audit.record(store,"company",data.company_status,store.company)
     return s.settings(store)
 
 
@@ -337,6 +389,7 @@ def create_app(*, disposable=False):
         application.include_router(auth.router)
         application.include_router(employee_auth.router)
         application.include_router(business.router)
+        application.add_api_route("/api/invitations/preview",invitation_info,methods=["POST"])
         application.add_api_route("/api/invitations/accept",accept_invite,methods=["POST"])
     application.include_router(api)
     return application

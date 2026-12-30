@@ -19,7 +19,7 @@ def record(store, resource, action, target, *, actor=None, employee=None, groups
                  created_at=datetime.now(timezone.utc).replace(tzinfo=None))
 
 
-def events(store, employee, group, action, status, day, limit, offset):
+def events(store, employee, group, action, status, day, limit, offset, start=None, end=None):
     where = ["company_id=%s"]
     args = [store.company]
     for column, value in (("employee_id",employee),("action",action),("status",status)):
@@ -33,9 +33,12 @@ def events(store, employee, group, action, status, day, limit, offset):
         else:
             where.append("JSON_CONTAINS(group_ids,%s)")
             args.append(json.dumps(group))
-    if day:
-        where.append("created_at >= %s AND created_at < %s")
-        args.extend((day.isoformat(),(day+timedelta(days=1)).isoformat()))
+    if day or start:
+        where.append("created_at >= %s")
+        args.append((day or start).isoformat())
+    if day or end:
+        where.append("created_at < %s")
+        args.append(((day or end)+timedelta(days=1)).isoformat())
     rows = store.run("SELECT id,actor_id,employee_id,group_ids,target_id,action,resource,"
                      "operation_id,status,created_at FROM audit_logs WHERE "+" AND ".join(where)
                      +" ORDER BY created_at DESC,id DESC LIMIT %s OFFSET %s", *args,limit,offset)

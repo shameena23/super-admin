@@ -1,4 +1,4 @@
-import React,{useState} from 'react'
+import React,{useState,useEffect} from 'react'
 import {login,request,endSession} from './api'
 import {Brand,Icon} from './Icons'
 
@@ -26,6 +26,30 @@ export default function CompanyAuth({page,go,token,notice,theme}) {
   const employee=page==='employee-login',signIn=employee||page==='login'
   const register=page==='register',invite=page==='accept-invite',forgot=page==='forgot-password'
   const verify=page==='verify-email',change=page==='change-password'
+  const [company,showCompany]=useState('')
+  const [inviteToken,setInviteToken]=useState(token||'')
+  const [choices,setChoices]=useState([])
+  const [hint,setHint]=useState(()=>{
+    if(!employee)return null
+    try {return JSON.parse(sessionStorage.getItem('cm_invite_company'))} catch {return null}
+  })
+  useEffect(()=>{
+    if(!invite)return
+    showCompany('')
+    if(!inviteToken||inviteToken.length<32)return
+    let active=true
+    const timer=setTimeout(()=>{
+      request('invitations/preview','POST',{token:inviteToken}).then(info=>{
+        if(active){showCompany(info.company_name);fail('')}
+      }).catch(err=>{if(active)fail(err.message)})
+    },token?0:300)
+    return ()=>{active=false;clearTimeout(timer)}
+  },[invite,token,inviteToken])
+  function clearHint() {
+    setHint(null)
+    setChoices([])
+    try {sessionStorage.removeItem('cm_invite_company')} catch {}
+  }
   const links=page==='login'?['register','forgot-password','employee-login']:change?['settings']:['login']
   async function submit(e) {
     e.preventDefault()
@@ -36,11 +60,16 @@ export default function CompanyAuth({page,go,token,notice,theme}) {
     fail('')
     try {
       if(signIn) {
-        await login(employee?data:{...data,remember_me:!!data.remember_me},employee)
+        const matches=await login(employee?data:{...data,remember_me:!!data.remember_me},employee)
+        if(matches)return setChoices(matches)
+        if(employee)clearHint()
         go(employee?'employee':'dashboard','',true)
       } else if(invite) {
         const {full_name,password,token}=data
-        await request('invitations/accept','POST',{full_name,password,token})
+        const info=await request('invitations/accept','POST',{full_name,password,token})
+        try {
+          sessionStorage.setItem('cm_invite_company',JSON.stringify({id:info.company_id,name:info.company_name}))
+        } catch {}
         go('employee-login','Invitation accepted. Your employee account is active.',true)
       } else {
         await request('auth/'+page,'POST',data)
@@ -57,8 +86,14 @@ export default function CompanyAuth({page,go,token,notice,theme}) {
       {(register||invite)&&<label>Full name<input required name="full_name" autoComplete="name" maxLength={120}/></label>}
       {register&&<label>Company name<input required name="company_name" autoComplete="organization" maxLength={120}/></label>}
       {(register||forgot||employee)&&<label>{employee?'Work email':'Email'}<input required type="email" name="email" autoComplete={employee?'username':'email'}/></label>}
-      {employee&&<label>Company name (if invited by multiple companies)<input name="company" maxLength={120} autoComplete="organization"/></label>}
-      {(verify||invite||page==='reset-password')&&<label>Single-use token<input required type="password" name="token" defaultValue={token} autoComplete="off"/></label>}
+      {invite&&company&&<p>Joining <strong>{company}</strong></p>}
+      {employee&&hint?.id&&<div className="line"><input type="hidden" name="company_id" value={hint.id}/>
+        <span>Company · {hint.name}</span><button type="button" className="plain" onClick={clearHint}>Use another company</button></div>}
+      {employee&&choices.length>0&&<label>Choose your company<select name="company_id" required defaultValue="">
+        <option value="">Select company</option>
+        {choices.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}
+      </select></label>}
+      {(verify||invite||page==='reset-password')&&<label>Single-use token<input required type="password" name="token" onChange={e=>setInviteToken(e.target.value)} readOnly={!!token} defaultValue={token} autoComplete="off"/></label>}
       {change&&<label>Current password<input required type="password" name="current_password" autoComplete="current-password"/></label>}
       {page==='login'&&<label>Email or username<input required name="username" autoComplete="username"/></label>}
       {signIn?<><label>Password<input required name="password" type="password" autoComplete="current-password"/></label>

@@ -53,7 +53,28 @@ class Contact(Input):
         return v.lower()
 
 
+Role = Literal["department_member", "app_admin"]
+EmployeeStatus = Literal["active", "inactive", "suspended"]
+
+
+class BulkEmployees(Input):
+    employee_ids: Ids = Field(min_length=1, max_length=100)
+    status: EmployeeStatus | None = None
+    group_ids: Ids = Field(default_factory=list, max_length=100)
+
+    @model_validator(mode="after")
+    def validate_selection(self):
+        if len(set(self.employee_ids)) != len(self.employee_ids):
+            raise ValueError("Select distinct employees")
+        if not self.status and not self.group_ids:
+            raise ValueError("Choose a status or groups")
+        return self
+
+
 class Settings(Contact):
+    invite_days: int = Field(default=7, ge=1, le=90)
+    notifications_enabled: bool = True
+    company_status: Literal["active","inactive"] = "active"
     name: Name
     address: str = Field(max_length=500)
     description: str = Field(max_length=2000)
@@ -62,6 +83,7 @@ class Settings(Contact):
 
 
 class GroupInput(Input):
+    role_type: Role = "department_member"
     name: Name
     permissions: Permissions
 
@@ -72,6 +94,7 @@ class GroupInput(Input):
 
 
 class Group(BaseModel):
+    role_type: Role = "department_member"
     operation_ids: list[str]
     id: str
     name: str
@@ -80,10 +103,12 @@ class Group(BaseModel):
 
 
 class Invite(Contact):
+    role_type: Role = "department_member"
     groups: Ids
 
 
 class Invitation(BaseModel):
+    role_type: Role = "department_member"
     operation_ids: list[str]
     id: str
     email: str
@@ -95,10 +120,11 @@ class Invitation(BaseModel):
 
 class Profile(Contact):
     name: Name
-    status: Literal["active","inactive"]
+    status: EmployeeStatus
 
 
 class Employee(BaseModel):
+    role_type: Role = "department_member"
     is_owner: bool = False
     operation_ids: list[str]
     effective_operation_ids: list[str]

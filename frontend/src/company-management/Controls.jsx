@@ -4,6 +4,11 @@ export function Field({label,value,set,...props}) {
   return <label>{label}<input {...props} value={value} onChange={e=>set(e.target.value)}/></label>
 }
 
+export function RoleSelect({value,set,all=false}) {
+  const options=[['department_member','Department member'],['app_admin','App admin']]
+  return <Select label="Role" value={value} set={set} options={all?[[ '', 'All roles'],...options]:options}/>
+}
+
 export function Select({label,value,set,options}) {
   return <label>{label}<select value={value} onChange={e=>set(e.target.value)}>
     {options.map(item=>{const [id,name]=Array.isArray(item)?item:[item,item]

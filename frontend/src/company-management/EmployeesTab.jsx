@@ -27,14 +27,14 @@ function Profile({item,groups,resources,save}) {
   const path='employees/'+encodeURIComponent(item.id)
   function submit(e) {
     e.preventDefault()
-    if(state==='inactive' && item.status==='active' && !window.confirm('Deactivate this employee?'))return
+    if(state!=='active' && item.status==='active' && !window.confirm('Disable access for this employee?'))return
     save(path,'PUT',{name,email,status:state})
   }
   return <>
     <form onSubmit={submit}><div className="line">
       <Field required maxLength={120} label="Name" value={name} set={setName}/>
       <Field required label="Email" type="email" value={email} set={setEmail}/>
-      <Select label="Account status" options={['active','inactive']} value={state} set={setState}/>
+      <Select label="Account status" options={['active','inactive','suspended']} value={state} set={setState}/>
       <button><Icon name="save"/>Save profile</button>
     </div></form>
     <section><Choices label="Assigned groups" items={groups} value={ids} set={setIds}/>
@@ -48,17 +48,39 @@ export default function EmployeesTab({resources,employees,groups,save,date,open,
   const [q,set]=useState('')
   const [filter,statusFilter]=useState('')
   const [group,setGroup]=useState('')
+  const [sort,sortBy]=useState('name')
+  const [selected,pick]=useState([])
+  const [nextStatus,setNextStatus]=useState('')
+  const [assign,setAssign]=useState('')
+  const visible=employees.filter(e=>match(q,e.name,e.email)&&(!filter||filter===e.status)&&(!group||e.groups.includes(group)))
+    .sort((a,b)=>sort==='created_at'?b.created_at.localeCompare(a.created_at):a[sort].localeCompare(b[sort]))
+  const ids=visible.filter(e=>!e.is_owner).map(e=>e.id)
+  const chosen=ids.filter(id=>selected.includes(id))
+  function apply() {
+    if(window.confirm('Update '+chosen.length+' selected employees?'))
+      save('employees/bulk','POST',{employee_ids:chosen,status:nextStatus||null,group_ids:assign?[assign]:[]})
+  }
   const item=employees.find(e=>e.id===open)
   if(item)return <><button className="plain" onClick={()=>select('')}><Icon name="back"/>Employees</button>
-    <h2>{item.name}</h2><p>Joined {date(item.created_at)} · Save one section at a time. Saving reloads all sections.</p>
+    <h2>{item.name}</h2><p>Role · {item.role_type}</p><p>Joined {date(item.created_at)} · Save one section at a time. Saving reloads all sections.</p>
     <Profile resources={resources} item={item} groups={groups} save={save}/></>
   return <><div className="line">{search(q,set)}
-    <Select label="Status" options={[[ '', 'All statuses'],'active','inactive']} value={filter} set={statusFilter}/>
+    <Select label="Status" options={[[ '', 'All statuses'],'active','inactive','suspended']} value={filter} set={statusFilter}/>
     <Select label="Group" options={[[ '', 'All groups'],...groups.map(g=>[g.id,g.name])]} value={group} set={setGroup}/>
+    <Select label="Sort by" options={['name','email','status',['created_at','Newest first']]} value={sort} set={sortBy}/>
     <button onClick={()=>go('invitations')}><Icon name="add"/>Invite employee</button></div>
-    <Table heads={['Employee','Email','Groups','Status','Joined','Details']}
-      rows={employees.filter(e=>match(q,e.name,e.email)&&(!filter||filter===e.status)&&(!group||e.groups.includes(group)))
-        .map(e=>[e.id,<Identity name={e.name}/>,e.email,names(groups,e),status(e.status),date(e.created_at),
+    <div className="line">
+      <label><input type="checkbox" disabled={!ids.length||ids.length>100}
+        checked={!!ids.length&&chosen.length===ids.length} onChange={e=>pick(e.target.checked?ids:[])}/>Select visible</label>
+      <Select label="New status" options={[[ '', 'Unchanged'],'active','inactive','suspended']} value={nextStatus} set={setNextStatus}/>
+      <Select label="Add to group" options={[[ '', 'Unchanged'],...groups.map(g=>[g.id,g.name])]} value={assign} set={setAssign}/>
+      <button disabled={!chosen.length||chosen.length>100||(!nextStatus&&!assign)} onClick={apply}>Apply to {chosen.length}</button>
+      {ids.length>100&&<small>Filter or select up to 100 at a time.</small>}
+    </div>
+    <Table heads={['Select','Employee','Email','Groups','Status','Joined','Details']}
+      rows={visible.map(e=>[e.id,<input type="checkbox" aria-label={'Select '+e.name}
+        disabled={e.is_owner||(!selected.includes(e.id)&&chosen.length>=100)} checked={selected.includes(e.id)}
+        onChange={ev=>pick(ev.target.checked?[...chosen,e.id]:chosen.filter(id=>id!==e.id))}/>,<Identity name={e.name}/>,e.email,names(groups,e),status(e.status),date(e.created_at),
           <button className="plain" onClick={()=>select(e.id)}><Icon name="edit"/>Manage</button>])}/>
   </>
 }

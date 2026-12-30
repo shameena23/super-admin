@@ -48,10 +48,14 @@ def throttle():
 
 
 @contextmanager
-def database():
+def database(*, pessimistic=False):
     try:
         with db.connect() as conn:
-            conn.begin()
+            if pessimistic and not db.production():
+                with conn.cursor() as cursor:
+                    cursor.execute("BEGIN PESSIMISTIC")
+            else:
+                conn.begin()
             yield db.Store(conn, None)
             conn.commit()
     except pymysql.IntegrityError:

@@ -19,7 +19,7 @@ def plan():
 
 
 def additions():
-    for filename in ("admin.sql", "v2.sql"):
+    for filename in ("admin.sql", "v2.sql", "phase2.sql"):
         for sql in (db.ROOT / filename).read_text(encoding="utf-8").split(";"):
             if sql.strip():
                 yield sql.strip()

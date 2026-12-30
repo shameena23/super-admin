@@ -25,6 +25,25 @@ export function readTheme(key=last) {
   return 'slate'
 }
 
+function Notifications() {
+  const [events,setEvents]=useState([])
+  const [error,fail]=useState('')
+  const [loading,setLoading]=useState(false)
+  async function show(e) {
+    if(!e.currentTarget.open||loading)return
+    setLoading(true)
+    fail('')
+    try {setEvents(await request('notifications'))}
+    catch(err){fail(err.message)}
+    finally {setLoading(false)}
+  }
+  return <details onToggle={show}><summary>Notifications</summary>
+    {loading?'Loading…':error?<p role="alert">{error}</p>:events.length?
+      <ul>{events.map(event=><li key={event.id}>{event.operation_id.replace(/[._]/g,' ')} · {event.created_at.slice(0,19).replace('T',' ')} UTC</li>)}</ul>:
+      <p>No recent notifications.</p>}
+  </details>
+}
+
 export function Shell({company,page,go,refresh,logout,children}) {
   const [expanded,expand]=useState(false)
   const employee=page==='employee'
@@ -107,7 +126,7 @@ export default function CompanyWorkspace({page,go,open}) {
     try {
       const result=await request(path,method,body)
       if(path.startsWith('auth/logout'))return endSession()
-      if(path==='invitations'&&method==='POST')setLink(result?.invite_link||'')
+      if(method==='POST'&&(path==='invitations'||path.endsWith('/resend')))setLink(result?.invite_link||'')
       const next=await load()
       setData(next)
       markSaved(n=>n+1)
@@ -125,6 +144,7 @@ export default function CompanyWorkspace({page,go,open}) {
   const select=id=>go(page+(id?'?record='+encodeURIComponent(id):''))
   return <Shell company={company} page={page} go={go} logout={logout} refresh={refresh}>
     {appearance=><>
+      {company.notifications_enabled&&<Notifications/>}
       {busy&&<p role="status">Saving…</p>}
       {error&&<p role="alert">{error}</p>}
       <fieldset className="content" disabled={busy}>

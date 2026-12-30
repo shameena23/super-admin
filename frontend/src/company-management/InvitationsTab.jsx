@@ -1,6 +1,6 @@
 import React,{useState,useRef} from 'react'
 import {demo} from './api'
-import {Field,Choices,Table,Select,search,match,names,status} from './Controls'
+import {RoleSelect,Field,Choices,Table,Select,search,match,names,status} from './Controls'
 import CompanyAuth from './CompanyAuth'
 
 export function AcceptInvite(props) {
@@ -28,36 +28,42 @@ function InviteLink({link,dismiss}) {
   </section>
 }
 
-export default function InvitationsTab({groups,invitations,save,date,link,dismiss}) {
+export default function InvitationsTab({dashboard,groups,invitations,save,date,link,dismiss}) {
   const [email,setEmail]=useState('')
   const [ids,set]=useState([])
+  const [role,setRole]=useState('department_member')
   const [q,query]=useState('')
   const [filter,setFilter]=useState('')
   function actions(i) {
-    if(i.status!=='pending')return '—'
+    if(!['pending','expired'].includes(i.status))return '—'
     const path='invitations/'+encodeURIComponent(i.id)
     return <div className="line">
+      <button className="plain" onClick={()=>{
+        if(window.confirm('Replace the old link and restart expiry?'))save(path+'/resend','POST')
+      }}>Resend</button>
+      {i.status==='pending'&&<>
       {demo&&<button className="plain" onClick={()=>{
         const name=window.prompt('New employee name')?.trim()
         if(name)save(path+'/mock-accept','POST',{name})
       }}>Mock accept</button>}
       <button className="danger" onClick={()=>{
         if(window.confirm('Cancel invitation for '+i.email+'?'))save(path,'PATCH',{status:'cancelled'})
-      }}>Cancel</button>
+      }}>Cancel</button></> }
     </div>
   }
   return <>
     {link&&<InviteLink link={link} dismiss={dismiss}/>}
-    <form onSubmit={e=>{e.preventDefault();save('invitations','POST',{email,groups:ids})}}>
-      <h3>Invite employee</h3><p>Invitations expire after seven days.</p>
+    <form onSubmit={e=>{e.preventDefault();save('invitations','POST',{email,groups:ids,role_type:role})}}>
+      <h3>Invite employee</h3><p>Invitations expire after {dashboard.company.invite_days??7} days.</p>
       <Field required type="email" label="Work email" value={email} set={setEmail}/>
+      <RoleSelect value={role} set={setRole}/>
       <Choices label="Starting groups" items={groups} value={ids} set={set}/>
       <button>Create invitation</button>
     </form>
     <h3>Invitation history</h3><div className="line">{search(q,query)}
       <Select label="Status" options={[[ '', 'All statuses'],'pending','accepted','cancelled','expired']} value={filter} set={setFilter}/></div>
-    <Table heads={['Email','Groups','Created','Expires','Status','Actions']} rows={invitations
+    <Table heads={['Email','Role','Groups','Created','Expires','Status','Actions']} rows={invitations
       .filter(i=>match(q,i.email)&&(!filter||filter===i.status)).sort((a,b)=>b.created_at.localeCompare(a.created_at))
-      .map(i=>[i.id,i.email,names(groups,i),date(i.created_at),date(i.expires_at),status(i.status),actions(i)])}/>
+      .map(i=>[i.id,i.email,i.role_type,names(groups,i),date(i.created_at),date(i.expires_at),status(i.status),actions(i)])}/>
   </>
 }

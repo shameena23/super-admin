@@ -253,3 +253,7 @@
 @media (max-width:600px) {
   .cm .business .parameter-pair {grid-template-columns:minmax(0,1fr)}
 }
+
+.cm .tag.suspended {background:#fee2e2;color:#991b1b}
+.cm main>details, .cm main>fieldset>details {padding:12px;background:var(--paper);border:1px solid var(--border);border-radius:12px}
+.cm main summary {cursor:pointer;color:var(--highlight)}

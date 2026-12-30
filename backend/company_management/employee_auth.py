@@ -13,6 +13,7 @@ router = APIRouter(prefix="/api/employee")
 
 
 class Credentials(Contact):
+    company_id: str = Field(default="", max_length=36)
     company: str = Field(default="", max_length=120)
     password: SecretStr = Field(min_length=1, max_length=256)
 
@@ -35,15 +36,21 @@ def login(data: Credentials, response: Response):
     with auth.database() as store:
         company = data.company.strip()
         rows = store.run(
-            "SELECT e.* FROM employees e JOIN companies c ON c.company_id=e.company_id "
-            "WHERE e.email=%s AND (%s='' OR c.name=%s) LIMIT 2",
-            data.email, company, company)
-        row = rows[0] if len(rows) == 1 else None
-        salt = row and row["salt"]
-        candidate = auth.derive(data.password.get_secret_value(), salt or bytes(16))
-        if (not salt or not row["password_hash"] or row["status"] != "active"
-                or not hmac.compare_digest(candidate, row["password_hash"])):
+            "SELECT e.*,c.name AS company_name FROM employees e JOIN companies c ON c.company_id=e.company_id "
+            "JOIN company_settings cs ON cs.company_id=e.company_id AND cs.company_status='active' "
+            "WHERE e.email=%s AND (%s='' OR c.name=%s) AND (%s='' OR e.company_id=%s) "
+            "AND e.status='active' AND e.salt IS NOT NULL",
+            data.email, company, company, data.company_id, data.company_id)
+        password = data.password.get_secret_value()
+        if not rows:
+            auth.derive(password, bytes(16))
+        matches = [r for r in rows if r["password_hash"] and hmac.compare_digest(
+            auth.derive(password, r["salt"]), r["password_hash"])]
+        if not matches:
             raise HTTPException(401, "Invalid credentials or company")
+        if len(matches) > 1:
+            return {"companies":[{"id":r["company_id"],"name":r["company_name"]} for r in matches]}
+        row = matches[0]
         store.company = row["company_id"]
         token = "emp_" + secrets.token_urlsafe(32)
         record(store, row["id"], "login", token)
@@ -60,6 +67,7 @@ def identity(store, token):
         "SELECT e.id,e.company_id,e.name,c.name AS company FROM audit_logs a "
         "JOIN employees e ON e.company_id=a.company_id AND e.id=a.employee_id "
         "JOIN companies c ON c.company_id=e.company_id "
+        "JOIN company_settings cs ON cs.company_id=e.company_id AND cs.company_status='active' "
         "WHERE a.id=%s AND a.operation_id='employee_auth.login' AND a.status='success' "
         "AND a.created_at>%s AND e.status='active' "
         "AND NOT EXISTS (SELECT 1 FROM audit_logs WHERE id=%s)",
