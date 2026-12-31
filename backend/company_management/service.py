@@ -80,12 +80,12 @@ def replace_grants(db, table, field, key, grants):
         db.insert(table, **{field: key}, resource_id=resource, operation_id=storage_id(resource,op))
 
 
-def groups(db):
+def groups(db, records=None):
     members = index(db.rows("employee_groups"), "group_id", lambda r: r["employee_id"])
     grants = grant_index(db, "group_permissions", "group_id")
     return [Group(**r, members=members[r["id"]], permissions=mapping(grants[r["id"]]),
                   operation_ids=operation_ids(grants[r["id"]]))
-            for r in db.rows("groups")]
+            for r in (records if records is not None else db.rows("groups"))]
 
 
 def save_group(db, data, key=None):
@@ -129,13 +129,13 @@ def maximum(grants, ids):
     return set().union(*(grants[g] for g in ids))
 
 
-def employees(db, employee_id=None):
+def employees(db, employee_id=None, records=None):
     where = {"employee_id": employee_id} if employee_id else {}
     links = index(db.rows("employee_groups", **where), "employee_id", lambda r: r["group_id"])
     grants = grant_index(db, "group_permissions", "group_id")
     limits = grant_index(db, "employee_permission_restrictions", "employee_id")
     result = []
-    for row in db.rows("employees", **({"id": employee_id} if employee_id else {})):
+    for row in (records if records is not None else db.rows("employees", **({"id": employee_id} if employee_id else {}))):
         key = row["id"]
         allowed = maximum(grants, links[key])
         restricted = set(limits[key]) if row["restricted"] else set()
@@ -187,11 +187,12 @@ def expire(db):
         record(db,"invitations","expire",key,actor="system",groups=groups)
 
 
-def invitations(db):
-    expire(db)
+def invitations(db, records=None):
+    if records is None:
+        expire(db)
     links = index(db.rows("invitation_groups"), "invitation_id", lambda r: r["group_id"])
     return [Invitation(**{**row, "operation_ids":json.loads(row.get("operation_ids") or "[]")},
-                       groups=links[row["id"]]) for row in db.rows("invitations")]
+                       groups=links[row["id"]]) for row in (records if records is not None else db.rows("invitations"))]
 
 
 def expiry(db):

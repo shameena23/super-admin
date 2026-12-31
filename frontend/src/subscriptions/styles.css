@@ -45,3 +45,9 @@
   .subscriptions nav a {flex:1 1 40%;text-align:center}
   .subscriptions button,.subscriptions input {font-size:16px}
 }
+
+@media print{
+ .subscriptions.workspace{display:block;background:white;color:black}
+ .subscriptions.workspace :is(header,.workspace-head,button){display:none}
+ .subscriptions.workspace .invoice{background:white;color:black;border:none;box-shadow:none;--sub-muted:#333}
+}

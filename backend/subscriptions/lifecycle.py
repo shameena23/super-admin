@@ -3,6 +3,7 @@ from calendar import monthrange
 from datetime import datetime, timedelta, timezone
 from uuid import uuid4
 
+from . import models as m
 from .notifications import emit
 from .plans import detail, reject, snapshot
 
@@ -35,6 +36,8 @@ def save(store, user, row, event, when):
                  customer_id=user.customer_id, actor_id=user.actor_id, event_type=event,
                  revision=row["revision"], plan_id=row["plan_id"], plan_version=row["plan_version"],
                  billing_cycle=row["billing_cycle"], status=row["status"], effective_at=when)
+    if hasattr(store, "sync_tier"):
+        store.sync_tier(row)
     emit(store, row, event)
 
 
@@ -152,3 +155,28 @@ def cancel(store, user, data):
         event = "cancelled"
     save(store, user, row, event, when)
     return view(store, row)
+
+
+def apply_account_tier(store, user, expected_revision, *, inventory=None, verify_payment=None, payment_ref=None):
+    """Trusted onboarding hook. External tier changes use the same payment and quota gates."""
+    row = current(store, user)
+    account = store.one("SELECT plan_tier FROM customer_accounts WHERE id=%s FOR UPDATE", user.customer_id)
+    if not account:
+        reject("UNAUTHORIZED_ACCESS", 403)
+    if (row["revision"] if row else 0) != expected_revision:
+        reject("SUBSCRIPTION_CONFLICT")
+    if account["plan_tier"] == "free" and (not row or row["status"] in ("cancelled","expired")):
+        return view(store, row) if row else None
+    if row and row["status"] in ("active","trialing"):
+        current_plan = store.one("SELECT code FROM subscription_plans WHERE id=%s", row["plan_id"])
+        if current_plan["code"] == account["plan_tier"]:
+            return view(store, row)
+    if account["plan_tier"] == "free" and row:
+        return cancel(store, user, m.Cancel(expected_revision=expected_revision, at_period_end=False))
+    plan = store.one("SELECT id,current_version FROM subscription_plans WHERE code=%s AND is_active=1",
+                     account["plan_tier"])
+    if not plan:
+        reject("PLAN_NOT_FOUND", 404)
+    change = m.ChangePlan(plan_id=plan["id"], plan_version=plan["current_version"],
+                          expected_revision=expected_revision, billing_cycle="monthly", payment_ref=payment_ref)
+    return change_plan(store, user, change, verify_payment, inventory=inventory)

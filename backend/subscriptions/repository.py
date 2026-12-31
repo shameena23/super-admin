@@ -24,6 +24,15 @@ class Store:
         self.run(sql, *args)
         return self.cursor.fetchone()
 
+    def sync_tier(self, row):
+        # Account plans are codes. A scheduled cancellation retains access until expiry.
+        if not self.one("SELECT 1 FROM information_schema.columns WHERE table_schema=DATABASE() "
+                        "AND table_name='customer_accounts' AND column_name='plan_tier'"):
+            return
+        plan = self.one("SELECT code FROM subscription_plans WHERE id=%s", row["plan_id"])
+        tier = plan["code"] if row["status"] in ("active","trialing") else "free"
+        self.run("UPDATE customer_accounts SET plan_tier=%s WHERE id=%s", tier, row["customer_id"])
+
     def insert(self, table, **values):
         # Callers supply fixed table names and validated model field names only.
         columns = ",".join(f"`{k}`" for k in values)

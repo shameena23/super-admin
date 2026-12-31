@@ -1,3 +1,4 @@
+import {confirmAction,Skeleton} from '../company-management/WorkspaceTools'
 import React,{useEffect,useRef,useState} from 'react'
 
 export const metrics = [
@@ -40,7 +41,7 @@ export function Data({api,paths,children}) {
     }).catch(error=>{if(live)set({error,key})})
     return ()=>{live=false}
   },[key,api,attempt])
-  if(state.key!==key)return <p role="status">Loading…</p>
+  if(state.key!==key)return <Skeleton/>
   if(state.error)return <section role="alert">{state.error.message} <button onClick={()=>retry(x=>x+1)}>Retry</button></section>
   return children(...state.rows)
 }
@@ -50,7 +51,7 @@ export function useAction(api,onSaved) {
   const [busy,setBusy]=useState(false)
   const [error,fail]=useState('')
   async function submit(path,method,data,question) {
-    if(lock.current || !window.confirm(question))return
+    if(lock.current || !await confirmAction(question))return
     lock.current=true
     setBusy(true)
     fail('')
@@ -67,10 +68,10 @@ export function Records({api,path,columns,title}) {
   const [offset,move]=useState(0)
   return <section><h2>{title}</h2>
     <Data api={api} paths={[path+'?limit=50&offset='+offset]}>{rows=><>
-      {!rows.length?<p>No records for this page.</p>:<div className="sub-scroll">
+      {!rows.length?<p className="workspace-empty">No records for this page.</p>:<div className="sub-scroll">
         <table><thead><tr>{columns.map(([label])=><th key={label}>{label}</th>)}</tr></thead>
           <tbody>{rows.map(row=><tr key={row.id}>{columns.map(([label,render])=>
-            <td key={label}>{render(row)}</td>)}</tr>)}</tbody>
+            <td key={label} data-label={label}>{render(row)}</td>)}</tr>)}</tbody>
         </table></div>}
       {(offset>0||rows.length===50)&&<div className="sub-actions">
         <button disabled={!offset} onClick={()=>move(offset-50)}>Previous</button>

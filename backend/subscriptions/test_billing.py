@@ -74,6 +74,13 @@ class BillingTests(TestCase):
     def pay(self, **overrides):
         return self.client.post("/api/billing/simulate", json={**self.data, **overrides})
 
+    def test_sync_requires_admin_and_rejects_client_tier(self):
+        path = "/api/admin/customers/CUSTOMER_001/sync-tier"
+        self.assertEqual(self.client.post(path,json={"expected_revision":0}).status_code,403)
+        self.user = models.Principal(actor_id="admin",platform_admin=True)
+        self.assertEqual(self.client.post(path,json={"expected_revision":0,"plan_tier":"premium"}).status_code,422)
+        self.assertFalse(self.store.accounts)
+
     def test_disabled_and_untrusted(self):
         self.assertEqual(self.make_client(False).post("/api/billing/simulate", json=self.data).status_code, 403)
         with self.assertRaises(ValueError):

@@ -1,6 +1,8 @@
+import {useDirectory} from './Directory'
+import {confirmAction} from './WorkspaceTools'
 import React,{useState} from 'react'
 import {Icon,Identity} from './Icons'
-import {Field,Select,Choices,Table,Matrix,Summary,match,names,status,search,remove} from './Controls'
+import {RoleSelect,Field,Select,Choices,Table,Matrix,Summary,match,names,status,search,remove} from './Controls'
 
 function Limits({employee,groups,resources,save}) {
   const assigned=groups.filter(g=>employee.groups.includes(g.id))
@@ -25,9 +27,9 @@ function Profile({item,groups,resources,save}) {
   const [state,setState]=useState(item.status)
   const [ids,setIds]=useState(item.groups)
   const path='employees/'+encodeURIComponent(item.id)
-  function submit(e) {
+  async function submit(e) {
     e.preventDefault()
-    if(state!=='active' && item.status==='active' && !window.confirm('Disable access for this employee?'))return
+    if(state!=='active' && item.status==='active' && !await confirmAction('Disable access for this employee?'))return
     save(path,'PUT',{name,email,status:state})
   }
   return <>
@@ -52,19 +54,20 @@ export default function EmployeesTab({resources,employees,groups,save,date,open,
   const [selected,pick]=useState([])
   const [nextStatus,setNextStatus]=useState('')
   const [assign,setAssign]=useState('')
-  const visible=employees.filter(e=>match(q,e.name,e.email)&&(!filter||filter===e.status)&&(!group||e.groups.includes(group)))
-    .sort((a,b)=>sort==='created_at'?b.created_at.localeCompare(a.created_at):a[sort].localeCompare(b[sort]))
+  const [role,setRole]=useState('')
+  const page=useDirectory('employees',{search:q,status:filter,group,role,sort},!open)
+  const visible=page.items
   const ids=visible.filter(e=>!e.is_owner).map(e=>e.id)
   const chosen=ids.filter(id=>selected.includes(id))
-  function apply() {
-    if(window.confirm('Update '+chosen.length+' selected employees?'))
+  async function apply() {
+    if(await confirmAction('Update '+chosen.length+' selected employees?'))
       save('employees/bulk','POST',{employee_ids:chosen,status:nextStatus||null,group_ids:assign?[assign]:[]})
   }
   const item=employees.find(e=>e.id===open)
   if(item)return <><button className="plain" onClick={()=>select('')}><Icon name="back"/>Employees</button>
     <h2>{item.name}</h2><p>Role · {item.role_type}</p><p>Joined {date(item.created_at)} · Save one section at a time. Saving reloads all sections.</p>
     <Profile resources={resources} item={item} groups={groups} save={save}/></>
-  return <><div className="line">{search(q,set)}
+  return <>{page.controls}<div className="line">{search(q,set)}<RoleSelect all value={role} set={setRole}/>
     <Select label="Status" options={[[ '', 'All statuses'],'active','inactive','suspended']} value={filter} set={statusFilter}/>
     <Select label="Group" options={[[ '', 'All groups'],...groups.map(g=>[g.id,g.name])]} value={group} set={setGroup}/>
     <Select label="Sort by" options={['name','email','status',['created_at','Newest first']]} value={sort} set={sortBy}/>

@@ -1,3 +1,6 @@
+import {useDirectory} from './Directory'
+import {Select as FilterSelect} from './Controls'
+import {confirmAction} from './WorkspaceTools'
 import React,{useState} from 'react'
 import {Icon,Identity} from './Icons'
 import {Choices,RoleSelect,Field,Table,Matrix,Summary,match,search,remove} from './Controls'
@@ -8,7 +11,7 @@ function GroupEditor({item,source,employees,resources,save,select}) {
   const [ids,setIds]=useState([])
   const [value,set]=useState((item||source)?.permissions||{})
   const [q,query]=useState('')
-  function submit(e){
+  async function submit(e){
     e.preventDefault()
     save(item?'groups/'+encodeURIComponent(item.id):'groups',item?'PUT':'POST',{name,permissions:value,role_type:role},true)
   }
@@ -26,7 +29,7 @@ function GroupEditor({item,source,employees,resources,save,select}) {
       <Table heads={['Employee','Email','Membership']} rows={employees.filter(e=>match(q,e.name,e.email)).map(e=>{
         const has=e.groups.includes(item.id)
         return [e.id,<Identity name={e.name}/>,e.email,<button className="plain" onClick={async()=>{
-          if(!has||window.confirm('Remove this member from the group?'))
+          if(!has||await confirmAction('Remove this member from the group?'))
             save('employees/'+encodeURIComponent(e.id)+'/groups','PUT',has?e.groups.filter(id=>id!==item.id):[...e.groups,item.id])
         }}>{has?'Remove member':'Add member'}</button>]
       })}/>
@@ -37,12 +40,17 @@ function GroupEditor({item,source,employees,resources,save,select}) {
 export default function GroupsTab(props) {
   const [q,set]=useState('')
   const [role,setRole]=useState('')
+  const [status,setStatus]=useState('')
+  const [sort,setSort]=useState('name')
+  const page=useDirectory('groups',{search:q,role,status,sort},!props.open)
   const {groups,open,select}=props
   const source=groups.find(g=>'copy:'+g.id===open)
   const item=groups.find(g=>g.id===open)
   if(item||source||open==='new')return <GroupEditor source={source} {...props} item={item}/>
-  return <><div className="line">{search(q,set)}<RoleSelect value={role} set={setRole} all/><button onClick={()=>select('new')}><Icon name="add"/>Create group</button></div>
-    <Table heads={['Group','Role','Members','Permissions','Details','Copy']} rows={groups.filter(g=>match(q,g.name)&&(!role||role===g.role_type))
+  return <><div className="line">{search(q,set)}<RoleSelect value={role} set={setRole} all/>
+    <FilterSelect label="Membership" value={status} set={setStatus} options={[[ '', 'All groups'],'empty','populated']}/>
+    <FilterSelect label="Sort by" value={sort} set={setSort} options={['name','role_type']}/><button onClick={()=>select('new')}><Icon name="add"/>Create group</button></div>
+    {page.controls}<Table heads={['Group','Role','Members','Permissions','Details','Copy']} rows={page.items
       .map(g=>[g.id,g.name,g.role_type,g.members.length,<Summary permissions={g.permissions}/>,<button className="plain" onClick={()=>select(g.id)}><Icon name="edit"/>Manage</button>,
         <button className="plain" onClick={()=>select('copy:'+g.id)}>Duplicate</button>])}/></>
 }

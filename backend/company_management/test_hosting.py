@@ -43,7 +43,7 @@ class Hosting(unittest.TestCase):
                          .replace("ADD COLUMN IF NOT EXISTS","ADD COLUMN"))
 
         @contextmanager
-        def database():
+        def database(*, pessimistic=False):
             try:
                 with conn:
                     yield db.Store(conn,None,True)

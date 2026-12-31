@@ -58,3 +58,19 @@ def simulate(store, user, data, inventory):
                  idempotency_key=key, verified_at=lifecycle.now() if success else None, **fields)
     emit(store, account, "simulated_payment_" + status, key=ref)
     return dict(result, invoice_ref=invoice)
+
+
+def invoice(store, user, transaction_id):
+    row = store.one("SELECT t.id,t.transaction_ref,t.invoice_ref,t.amount,t.currency,t.status,"
+                    "t.created_at,t.billing_cycle,t.provider,t.plan_version,v.display_name "
+                    "FROM billing_transactions t JOIN subscription_plan_versions v "
+                    "ON v.plan_id=t.plan_id AND v.version_no=t.plan_version "
+                    "WHERE t.customer_id=%s AND t.id=%s", user.customer_id, transaction_id)
+    if not row:
+        reject("INVOICE_NOT_FOUND", 404)
+    companies = store.rows("SELECT c.name,s.address,s.email FROM applications a "
+                           "JOIN companies c ON c.company_id=a.id JOIN company_settings s "
+                           "ON s.company_id=c.company_id WHERE a.owner_id=%s ORDER BY c.company_id",
+                           user.customer_id)
+    # Current checkout has no tax line. Never imply a paid receipt for a declined attempt.
+    return dict(row, companies=companies, subtotal=row["amount"], tax=0)

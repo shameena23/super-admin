@@ -1,4 +1,5 @@
 import React,{useState,useEffect} from 'react'
+import {confirmAction} from './WorkspaceTools'
 import {request} from './api'
 import {Icon} from './Icons'
 import {Field,Select,Table} from './Controls'
@@ -61,11 +62,11 @@ export default function MonitoringTab({employees,groups,recent=false}){
   const label=(items,id)=>items.find(i=>i.id===id)?.name||id||'—'
   const actions=['register','verify-email','login','logout','logout-all','password-reset','password-changed',
     'resend','active','inactive','suspended','list','read','create','update','delete','assign','permissions','accept','cancel','expire']
-  return <>{!recent&&<div className="line">
+  return <>{recent&&exportError&&<p role="alert">{exportError}</p>}{!recent&&<div className="line">
     <Select label="Employee" options={options(employees)} {...control('employee')}/>
     <Select label="Group" options={options(groups)} {...control('group')}/>
     <Select label="Action" options={[['','All'],...actions]} {...control('action')}/>
-    <Select label="Status" options={[['','All'],'success','denied','failed']} {...control('status')}/>
+    <Select label="Status" options={[['','All'],'sent','success','denied','failed']} {...control('status')}/>
     <Field label="From (UTC)" type="date" {...control('start')}/>
     <Field label="Through (UTC)" type="date" {...control('end')}/>
     {['csv','json'].map(format=><button key={format} disabled={exporting||!rows?.length}
@@ -76,7 +77,11 @@ export default function MonitoringTab({employees,groups,recent=false}){
   {error?<p role="alert">{error}</p>:!rows?<p role="status">Loading activity…</p>:
     <Table heads={['Actor','Employee','Groups','Operation','Status','UTC']} rows={rows.map(r=>[
       r.id,label(employees,r.actor_id),label(employees,r.employee_id),
-      r.group_ids.map(id=>label(groups,id)).join(', ')||'—',r.operation_id||r.action,r.status,
+      r.group_ids.map(id=>label(groups,id)).join(', ')||'—',r.operation_id||r.action,r.resource==='mail'&&r.status==='failed'?<button onClick={async()=>{
+        if(!await confirmAction('Retry delivery? A new link replaces the old one.'))return
+        try{await request('mail/'+encodeURIComponent(r.id)+'/retry','POST');set({...filters})}
+        catch(e){report(e.message)}
+      }}>Retry failed email</button>:r.status,
       r.created_at.slice(0,19).replace('T',' ')])}/>}
   {!recent&&rows&&<div className="line">
     <button disabled={!offset} onClick={()=>move(offset-limit)}><Icon name="back"/>Previous</button>

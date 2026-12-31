@@ -34,26 +34,30 @@ def record(store, employee, action, token):
 def login(data: Credentials, response: Response):
     auth.throttle()
     with auth.database() as store:
-        company = data.company.strip()
-        rows = store.run(
-            "SELECT e.*,c.name AS company_name FROM employees e JOIN companies c ON c.company_id=e.company_id "
-            "JOIN company_settings cs ON cs.company_id=e.company_id AND cs.company_status='active' "
-            "WHERE e.email=%s AND (%s='' OR c.name=%s) AND (%s='' OR e.company_id=%s) "
-            "AND e.status='active' AND e.salt IS NOT NULL",
-            data.email, company, company, data.company_id, data.company_id)
-        password = data.password.get_secret_value()
-        if not rows:
-            auth.derive(password, bytes(16))
-        matches = [r for r in rows if r["password_hash"] and hmac.compare_digest(
-            auth.derive(password, r["salt"]), r["password_hash"])]
-        if not matches:
-            raise HTTPException(401, "Invalid credentials or company")
-        if len(matches) > 1:
-            return {"companies":[{"id":r["company_id"],"name":r["company_name"]} for r in matches]}
-        row = matches[0]
-        store.company = row["company_id"]
-        token = "emp_" + secrets.token_urlsafe(32)
-        record(store, row["id"], "login", token)
+        return login_in_transaction(store, data, response)
+
+
+def login_in_transaction(store, data, response):
+    company = data.company.strip()
+    rows = store.run(
+        "SELECT e.*,c.name AS company_name FROM employees e JOIN companies c ON c.company_id=e.company_id "
+        "JOIN company_settings cs ON cs.company_id=e.company_id AND cs.company_status='active' "
+        "WHERE e.email=%s AND (%s='' OR c.name=%s) AND (%s='' OR e.company_id=%s) "
+        "AND e.status='active' AND e.salt IS NOT NULL",
+        data.email, company, company, data.company_id, data.company_id)
+    password = data.password.get_secret_value()
+    if not rows:
+        auth.derive(password, bytes(16))
+    matches = [r for r in rows if r["password_hash"] and hmac.compare_digest(
+        auth.derive(password, r["salt"]), r["password_hash"])]
+    if not matches:
+        raise HTTPException(401, "Invalid credentials or company")
+    if len(matches) > 1:
+        return {"companies":[{"id":r["company_id"],"name":r["company_name"]} for r in matches]}
+    row = matches[0]
+    store.company = row["company_id"]
+    token = "emp_" + secrets.token_urlsafe(32)
+    record(store, row["id"], "login", token)
     # Replace any browser admin cookie rather than carrying two roles.
     response.set_cookie(auth.cookie(), token, httponly=True, secure=db.production(),
                         samesite="strict", max_age=auth.TTL)

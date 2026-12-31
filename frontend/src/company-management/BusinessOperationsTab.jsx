@@ -1,3 +1,4 @@
+import {confirmAction} from './WorkspaceTools'
 import React,{useState,useEffect,useMemo,useRef} from 'react'
 import {request} from './api'
 import {Icon} from './Icons'
@@ -86,7 +87,7 @@ function Editor({item,busy,setBusy}) {
       return
     }
     if(!['GET','HEAD','OPTIONS'].includes(item.method)&&
-      !window.confirm('Execute '+item.method+' '+item.path+'? This may change data.'))return
+      !await confirmAction('Execute '+item.method+' '+item.path+'? This may change data.'))return
     setBusy(true)
     setResult(null)
     try {

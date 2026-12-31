@@ -147,6 +147,7 @@ class Transition(Input):
 
 
 class Dashboard(BaseModel):
+    invitation_count: int = 0
     company: Settings
     employees: int
     active: int

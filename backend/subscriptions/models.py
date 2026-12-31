@@ -55,6 +55,11 @@ class ChangePlan(Trial):
     payment_ref: str | None = Field(default=None, min_length=1, max_length=128)
 
 
+class TierSync(Input):
+    expected_revision: Count
+    payment_ref: str | None = Field(default=None, min_length=1, max_length=128)
+
+
 class Cancel(Input):
     expected_revision: Count
     at_period_end: StrictBool = True

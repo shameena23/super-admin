@@ -1,4 +1,5 @@
 import React,{useState,useEffect} from 'react'
+import {useMode,Skeleton} from './WorkspaceTools'
 import {request,load,endSession,setSSO} from './api'
 import {Brand,Identity,Icon} from './Icons'
 import OverviewTab from './OverviewTab'
@@ -29,23 +30,24 @@ function Notifications() {
   const [events,setEvents]=useState([])
   const [error,fail]=useState('')
   const [loading,setLoading]=useState(false)
-  async function show(e) {
-    if(!e.currentTarget.open||loading)return
+  useEffect(()=>{show()},[])
+  async function show() {
     setLoading(true)
     fail('')
     try {setEvents(await request('notifications'))}
     catch(err){fail(err.message)}
     finally {setLoading(false)}
   }
-  return <details onToggle={show}><summary>Notifications</summary>
+  return <details className="bell"><summary aria-label="Recent notifications">🔔 {events.length}</summary><div>
     {loading?'Loading…':error?<p role="alert">{error}</p>:events.length?
       <ul>{events.map(event=><li key={event.id}>{event.operation_id.replace(/[._]/g,' ')} · {event.created_at.slice(0,19).replace('T',' ')} UTC</li>)}</ul>:
       <p>No recent notifications.</p>}
-  </details>
+  </div></details>
 }
 
 export function Shell({company,page,go,refresh,logout,children}) {
   const [expanded,expand]=useState(false)
+  const [mode,toggle]=useMode()
   const employee=page==='employee'
   const key=last+':'+(company.company_id??company.id??JSON.stringify([company.name,company.email]))
   const [theme,setTheme]=useState(()=>readTheme(key))
@@ -56,7 +58,7 @@ export function Shell({company,page,go,refresh,logout,children}) {
     } catch {}
   },[theme,key])
   const pages=employee?{employee:['My access']}:tabs
-  return <div className="cm workspace" data-theme={theme}>
+  return <div className="cm workspace" data-mode={mode} data-theme={theme}>
     <nav aria-label="Company management" className={expanded?'expanded':''} onKeyDown={e=>{
       if(e.key==='Escape'&&expanded){expand(false);e.currentTarget.querySelector('.menu-toggle').focus()}
     }}>
@@ -73,8 +75,8 @@ export function Shell({company,page,go,refresh,logout,children}) {
           title={name+' theme'} aria-label={name+' theme'} aria-pressed={theme===name} onClick={()=>setTheme(name)}/>)}</div>
       </footer>
     </nav>
-    <main><div className="line"><h1>{pages[page][0]}</h1>
-      <button className="plain" onClick={refresh}><Icon name="refresh"/>Refresh</button></div>
+    <main><div className="line workspace-head"><h1>{pages[page][0]}</h1>
+      {!employee&&company.notifications_enabled&&<Notifications/>}{toggle}<button className="plain" onClick={refresh}><Icon name="refresh"/>Refresh</button></div>
       {children({themes,theme,chooseTheme:setTheme})}
     </main>
   </div>
@@ -83,11 +85,12 @@ export function Shell({company,page,go,refresh,logout,children}) {
 export function Loading({error,retry}) {
   return <div className="cm account" data-theme={readTheme()}>{error?
     <section><p role="alert">{error}</p><button onClick={retry}>Refresh data</button></section>:
-    <p role="status">Loading workspace…</p>}</div>
+    <Skeleton/>}</div>
 }
 
 export default function CompanyWorkspace({page,go,open}) {
   const [data,setData]=useState(null)
+  const scope=page+":"+(open||"")
   const [version,reload]=useState(0)
   const [error,fail]=useState('')
   const [saved,markSaved]=useState(0)
@@ -101,13 +104,14 @@ export default function CompanyWorkspace({page,go,open}) {
   useEffect(()=>{setLink('');fail('')},[page])
   useEffect(()=>{
     let active=true
+    setData(null)
     fail('')
     async function fetchData() {
       try {
         await request('auth/session')
         if(active){
-          const next=await load()
-          if(active)setData(next)
+          const next=await load(page,open)
+          if(active)setData({...next,scope})
         }
       } catch(err) {
         if(!active)return
@@ -117,7 +121,7 @@ export default function CompanyWorkspace({page,go,open}) {
     }
     fetchData()
     return ()=>{active=false}
-  },[version])
+  },[version,page,open])
   async function save(path,method,body,close=false) {
     if(busy)return
     fail('')
@@ -127,13 +131,13 @@ export default function CompanyWorkspace({page,go,open}) {
       const result=await request(path,method,body)
       if(path.startsWith('auth/logout'))return endSession()
       if(method==='POST'&&(path==='invitations'||path.endsWith('/resend')))setLink(result?.invite_link||'')
-      const next=await load()
-      setData(next)
+      const next=await load(page,close?null:open)
+      setData({...next,scope})
       markSaved(n=>n+1)
       if(close)go(page)
     } catch(err){fail(err.message)} finally {setBusy(false)}
   }
-  if(!data)return <Loading error={error} retry={refresh}/>
+  if(!data||data.scope!==scope)return <Loading error={error} retry={refresh}/>
   const Tab=tabs[page][1]
   const company=data.dashboard.company
   function date(value) {
@@ -144,7 +148,7 @@ export default function CompanyWorkspace({page,go,open}) {
   const select=id=>go(page+(id?'?record='+encodeURIComponent(id):''))
   return <Shell company={company} page={page} go={go} logout={logout} refresh={refresh}>
     {appearance=><>
-      {company.notifications_enabled&&<Notifications/>}
+
       {busy&&<p role="status">Saving…</p>}
       {error&&<p role="alert">{error}</p>}
       <fieldset className="content" disabled={busy}>

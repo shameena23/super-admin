@@ -9,7 +9,7 @@ from pydantic import Field, SecretStr
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
-from . import auth, audit, business, capacity, db, employee_auth, mail, models as m, service as s
+from . import directory, auth, audit, business, capacity, db, employee_auth, mail, models as m, service as s
 
 def local_development():
     return os.getenv("APP_ENV") == "development" and not any(
@@ -119,9 +119,9 @@ def validate(store: Database, data: m.Permissions) -> m.Permissions:
 
 
 @api.get("/groups")
-def groups(store: Database) -> list[m.Group]:
+def groups(store: Database, filters: directory.Filters = Depends()):
     audit.record(store,"groups","list",None,groups=[])
-    return s.groups(store)
+    return directory.listing(store, "groups", filters)
 
 
 @api.post("/groups", status_code=201)
@@ -172,9 +172,9 @@ def delete_group(store: Database, key: str):
 
 
 @api.get("/employees")
-def employees(store: Database) -> list[m.Employee]:
+def employees(store: Database, filters: directory.Filters = Depends()):
     audit.record(store,"employees","list",None,groups=[])
-    return s.employees(store)
+    return directory.listing(store, "employees", filters)
 
 
 @api.post("/employees/bulk")
@@ -230,8 +230,8 @@ def delete_employee(store: Database, key: str):
 
 
 @api.get("/invitations")
-def invitations(store: Database) -> list[m.Invitation]:
-    return s.invitations(store)
+def invitations(store: Database, filters: directory.Filters = Depends()):
+    return directory.listing(store, "invitations", filters)
 
 
 class CreatedInvitation(m.Invitation):
@@ -241,6 +241,17 @@ class CreatedInvitation(m.Invitation):
 @api.post("/invitations",status_code=201,response_model_exclude_none=True)
 def invite(store: Database, data: m.Invite, tasks: BackgroundTasks, request: Request) -> CreatedInvitation:
     return issue(store, data, tasks, request)
+
+
+@api.post("/invitations/import")
+def import_csv(store: Database, data: directory.Batch, tasks: BackgroundTasks, request: Request):
+    s.expire(store)
+    rows = directory.preview(store, data.csv_text)
+    valid = [row["data"] for row in rows if "data" in row]
+    if data.send:
+        for item in valid:
+            issue(store, item, tasks, request)
+    return {"rows": rows, "sent": len(valid) if data.send else 0}
 
 
 @api.post("/invitations/{key}/resend", response_model_exclude_none=True)
@@ -258,7 +269,7 @@ def issue(store, data, tasks, request):
     capacity.seats(store, "check")
     audit.record(store,"invitations","resend" if renew else "create",result.id,groups=result.groups)
     if token:
-        tasks.add_task(mail.deliver, result.email, token, "accept-invite")
+        mail.queue(tasks, store, result.email, token, "accept-invite", result.id)
         return CreatedInvitation(**result.model_dump(),invite_link=f"{base}/#/accept-invite?token={token}")
     return CreatedInvitation(**result.model_dump())
 
@@ -279,20 +290,45 @@ def invitation_info(data: auth.Token):
         return rows[0]
 
 
-def accept_invite(data: AcceptInvite):
+def accept_invite(data: AcceptInvite, tasks: BackgroundTasks):
     name = data.full_name.strip()
     if not name:
         raise HTTPException(422,"Full name required")
     with auth.database(pessimistic=True) as store:
-        rows = store.run("SELECT company_id,id FROM invitations WHERE invite_token_hash=%s "
-                         "AND status='pending' AND expires_at>%s"+auth.locking(store),
-                         auth.digest(data.token.get_secret_value()),s.now())
-        if not rows:
-            raise HTTPException(400,"Invalid or expired invitation")
-        store.company = rows[0]["company_id"]
-        s.transition(store, rows[0]["id"], m.Acceptance(name=name),auth.new_hash(data))
-        return {"status":"accepted", "company_name":store.one("companies")["name"],
-                "company_id":store.company}
+        return accept_in_transaction(store, data, name, tasks)
+
+
+def accept_in_transaction(store, data, name, tasks):
+    rows = store.run("SELECT company_id,id FROM invitations WHERE invite_token_hash=%s "
+                     "AND status='pending' AND expires_at>%s"+auth.locking(store),
+                     auth.digest(data.token.get_secret_value()),s.now())
+    if not rows:
+        raise HTTPException(400,"Invalid or expired invitation")
+    store.company = rows[0]["company_id"]
+    s.transition(store, rows[0]["id"], m.Acceptance(name=name),auth.new_hash(data))
+    if getattr(store, "seat_warning", None):
+        mail.warn(store, tasks, store.seat_warning)
+    return {"status":"accepted", "company_name":store.one("companies")["name"],
+            "company_id":store.company}
+
+
+@api.post("/mail/{event_id}/retry")
+def retry_mail(store: Database, event_id: str, tasks: BackgroundTasks, request: Request):
+    event = store.one("audit_logs", id=event_id, resource="mail", status="failed")
+    purpose = event["action"].split(".")[0]
+    key = event["target_id"]
+    if purpose == "accept-invite":
+        issue(store, key, tasks, request)
+    elif purpose in ("verify-email", "reset-password"):
+        admin = store.one("company_administrators", id=key)
+        if admin["id"] != store.actor or (purpose == "verify-email" and admin["email_verified"]):
+            raise HTTPException(403, "Cannot retry this message")
+        auth.issue(store, admin, auth.VERIFY if purpose == "verify-email" else auth.RESET, tasks)
+    elif purpose == "plan-limit":
+        mail.warn(store, tasks, capacity.warning(store))
+    else:
+        raise HTTPException(422, "Unsupported delivery")
+    return {"queued": True}
 
 
 @api.get("/invitations/{key}")
@@ -332,7 +368,7 @@ def dashboard(store: Database) -> m.Dashboard:
     s.expire(store)
     counts = store.run("SELECT COUNT(*) AS total, COUNT(CASE WHEN status='active' THEN 1 END) "
                        "AS active FROM employees WHERE company_id=%s",store.company)[0]
-    return m.Dashboard(company=s.settings(store), employees=counts["total"], active=counts["active"],
+    return m.Dashboard(invitation_count=store.run("SELECT COUNT(*) AS n FROM invitations WHERE company_id=%s",store.company)[0]["n"], company=s.settings(store), employees=counts["total"], active=counts["active"],
         groups=len(store.rows("groups")), pending=len(store.rows("invitations",status="pending")))
 
 

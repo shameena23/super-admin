@@ -60,7 +60,7 @@ class Tests(unittest.TestCase):
         from . import auth
 
         @contextmanager
-        def database():
+        def database(*, pessimistic=False):
             with self.conn:
                 yield db.Store(self.conn,None,True)
 
@@ -170,7 +170,7 @@ class Tests(unittest.TestCase):
         from . import auth, business
 
         @contextmanager
-        def database():
+        def database(*, pessimistic=False):
             with self.conn:
                 yield db.Store(self.conn,None,True)
 
@@ -233,7 +233,7 @@ class Tests(unittest.TestCase):
         from .service import now
 
         @contextmanager
-        def database():
+        def database(*, pessimistic=False):
             with self.conn:
                 yield db.Store(self.conn,None,True)
 
@@ -287,13 +287,37 @@ class Tests(unittest.TestCase):
                           "VALUES ('demo',?,'payments','delete')",(key,))
         self.assertEqual(self.call("GET","groups/"+key+"/permissions"),{"food":["view"]})
 
+    def test_csv_preview_and_directory(self):
+        gid=self.group("Logistics","view")
+        text=f"email,role_type,groups\nA@example.com,app_admin,{gid}\na@example.com,,\nbad,,\nsecond@example.com,,"
+        path="invitations/import"
+        preview=self.call("POST",path,{"csv_text":text})
+        self.assertEqual(["error" in r for r in preview["rows"]],[False,True,True,False])
+        self.assertEqual(self.call("GET","invitations"),[])
+        self.assertEqual(self.call("POST",path,{"csv_text":text,"send":True})["sent"],2)
+        page=self.call("GET","invitations?limit=1&offset=1&sort=email&status=pending")
+        self.assertEqual(page["total"],2)
+        self.assertEqual(page["items"][0]["email"],"second@example.com")
+        self.assertEqual(self.call("GET","invitations?role=app_admin")["total"],1)
+        self.assertEqual(self.call("GET","groups?search=log&status=empty")["total"],1)
+        self.call("GET","groups?sort=invalid",status=422)
+        invite=self.call("GET","invitations?sort=email")["items"][0]
+        self.call("POST","invitations/"+invite["id"]+"/mock-accept",{"name":"Alex"})
+        data=self.call("GET","employees?limit=1&group="+gid+"&search=Alex&status=active&role=app_admin")
+        self.assertEqual(data["total"],1)
+        self.company="other"
+        self.assertEqual(self.call("GET","employees?limit=1")["total"],0)
+
     def test_starter_contract(self):
         from . import seed_v2
-        if not seed_v2.DEFAULT.exists():
+        fixtures = seed_v2.DEFAULT
+        if not fixtures.exists():
+            fixtures = Path(__file__).resolve().parents[3] / "superadmin-starter/superadmin-starter/src/mocks"
+        if not fixtures.exists():
             self.skipTest("Sibling starter not installed")
         for company in seed_v2.COMPANIES:
             self.company=company
-            seed_v2.seed(db.Store(self.conn,company,True),seed_v2.DEFAULT)
+            seed_v2.seed(db.Store(self.conn,company,True),fixtures)
             approved=set(self.call("GET","resources")["operation_ids"])
             self.assertTrue(approved)
             groups={g["id"]:set(g["operation_ids"]) for g in self.call("GET","groups")}

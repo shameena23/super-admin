@@ -152,7 +152,7 @@ def issue(store, admin, table, tasks):
               "AND used_at IS NULL", now(), store.company, admin["id"])
     store.insert(table, id=str(uuid4()), admin_id=admin["id"], token_hash=digest(raw),
                  expires_at=now()+timedelta(hours=24 if table == VERIFY else 1))
-    tasks.add_task(mail.deliver, admin["email"], raw, purpose)
+    mail.queue(tasks, store, admin["email"], raw, purpose, admin["id"])
 
 
 def consume(store, table, data):

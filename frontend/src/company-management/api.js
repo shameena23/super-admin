@@ -63,7 +63,12 @@ export async function request(path, method = 'GET', data) {
   return result
 }
 
-export async function load() {
-  const keys = ['resources','dashboard','groups','employees','invitations']
-  return Object.fromEntries(await Promise.all(keys.map(async key => [key, await request(key)])))
+export async function load(page,open) {
+  const keys=['dashboard']
+  if(['employees','business','groups'].includes(page))keys.push('resources')
+  if(['employees','monitoring','invitations'].includes(page)||page==='groups'&&open)keys.push('groups')
+  if(page==='monitoring'||page==='groups'&&open)keys.push('employees')
+  const data=Object.fromEntries(await Promise.all(keys.map(async key => [key, await request(key)])))
+  if(page==='employees'&&open)data.employees=[await request('employees/'+encodeURIComponent(open))]
+  return {employees:[],groups:[],invitations:[],...data}
 }

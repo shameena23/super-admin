@@ -1,3 +1,5 @@
+import {useDirectory,ImportCSV} from './Directory'
+import {confirmAction} from './WorkspaceTools'
 import React,{useState,useRef} from 'react'
 import {demo} from './api'
 import {RoleSelect,Field,Choices,Table,Select,search,match,names,status} from './Controls'
@@ -34,20 +36,23 @@ export default function InvitationsTab({dashboard,groups,invitations,save,date,l
   const [role,setRole]=useState('department_member')
   const [q,query]=useState('')
   const [filter,setFilter]=useState('')
+  const [filterRole,byRole]=useState('')
+  const [sort,setSort]=useState('created_at')
+  const page=useDirectory('invitations',{search:q,role:filterRole,status:filter,sort})
   function actions(i) {
     if(!['pending','expired'].includes(i.status))return '—'
     const path='invitations/'+encodeURIComponent(i.id)
     return <div className="line">
-      <button className="plain" onClick={()=>{
-        if(window.confirm('Replace the old link and restart expiry?'))save(path+'/resend','POST')
+      <button className="plain" onClick={async()=>{
+        if(await confirmAction('Replace the old link and restart expiry?'))save(path+'/resend','POST')
       }}>Resend</button>
       {i.status==='pending'&&<>
       {demo&&<button className="plain" onClick={()=>{
         const name=window.prompt('New employee name')?.trim()
         if(name)save(path+'/mock-accept','POST',{name})
       }}>Mock accept</button>}
-      <button className="danger" onClick={()=>{
-        if(window.confirm('Cancel invitation for '+i.email+'?'))save(path,'PATCH',{status:'cancelled'})
+      <button className="danger" onClick={async()=>{
+        if(await confirmAction('Cancel invitation for '+i.email+'?'))save(path,'PATCH',{status:'cancelled'})
       }}>Cancel</button></> }
     </div>
   }
@@ -60,10 +65,10 @@ export default function InvitationsTab({dashboard,groups,invitations,save,date,l
       <Choices label="Starting groups" items={groups} value={ids} set={set}/>
       <button>Create invitation</button>
     </form>
-    <h3>Invitation history</h3><div className="line">{search(q,query)}
+    <ImportCSV save={save}/><h3>Invitation history</h3><div className="line">{search(q,query)}<RoleSelect all value={filterRole} set={byRole}/>
+      <Select label="Sort by" options={['created_at','email','status','role_type']} value={sort} set={setSort}/>
       <Select label="Status" options={[[ '', 'All statuses'],'pending','accepted','cancelled','expired']} value={filter} set={setFilter}/></div>
-    <Table heads={['Email','Role','Groups','Created','Expires','Status','Actions']} rows={invitations
-      .filter(i=>match(q,i.email)&&(!filter||filter===i.status)).sort((a,b)=>b.created_at.localeCompare(a.created_at))
+    {page.controls}<Table heads={['Email','Role','Groups','Created','Expires','Status','Actions']} rows={page.items
       .map(i=>[i.id,i.email,i.role_type,names(groups,i),date(i.created_at),date(i.expires_at),status(i.status),actions(i)])}/>
   </>
 }

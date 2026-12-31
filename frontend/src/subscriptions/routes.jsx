@@ -9,15 +9,19 @@ import BillingHistory from './BillingHistory'
 import AdminPlanManager from './AdminPlanManager'
 import './styles.css'
 
-function Frame({links,notice}) {
+import {useMode,Alerts} from '../company-management/WorkspaceTools'
+
+function Frame({links,notice,api,customerAccess}) {
+  const [mode,toggle]=useMode()
   const location=useLocation()
-  return <div className="subscriptions">
+  return <div className="subscriptions workspace" data-mode={mode}>
     <header><small>ACCOUNT MANAGEMENT</small><h1>Subscriptions</h1>
       <nav aria-label="Subscriptions">{links.map(([path,label])=>
         <NavLink key={path} to={path||'.'} end>{label}</NavLink>)}</nav>
-    </header>
+    </header><main><div className="workspace-head"><h2>Account workspace</h2>{toggle}
+      <Alerts key={location.key+(notice?.message||'')} api={api} customer={customerAccess}/></div>
     {notice?.key===location.key&&<p role="status">{notice.message}</p>}
-    <Outlet/>
+    <Outlet/></main>
   </div>
 }
 
@@ -30,7 +34,7 @@ export default function SubscriptionRoutes({api=request,simulateBilling=false,pl
   if(!links.length)return <p role="alert">Subscription access required.</p>
   const props={api,onSaved:message=>set(old=>({message,key:location.key,accountKey,revision:(old?.revision||0)+1}))}
   return <Routes>
-    <Route element={<Frame key={accountKey} links={links} notice={update?.accountKey===accountKey?update:null}/>}>
+    <Route element={<Frame api={api} customerAccess={customerAccess} key={accountKey} links={links} notice={update?.accountKey===accountKey?update:null}/>}>
       {customerAccess&&<>
         <Route index element={<SubscriptionOverview {...props} key={update?.revision}/>}/>
         <Route path="usage" element={<UsageOverview api={api}/>}/>

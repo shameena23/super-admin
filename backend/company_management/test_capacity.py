@@ -13,7 +13,7 @@ from . import capacity, main, service
 
 class AccountStore(Counters):
     def one(self, sql, *args):
-        if "SELECT a.customer_id" in sql:
+        if "SELECT a.owner_id AS customer_id" in sql:
             assert "WHERE a.id=%s FOR UPDATE" in sql
             if args[0] in ("A", "B"):
                 return {"customer_id": "customer"}

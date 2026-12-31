@@ -1,12 +1,15 @@
+import {confirmAction} from '../company-management/WorkspaceTools'
 import React,{useRef,useState} from 'react'
 import {Data,metrics,money,pretty,useAction} from './common'
 
 export default function PlanComparison({api,onSaved,simulateBilling}) {
   const attempt=useRef({})
   const [outcome,setOutcome]=useState('success')
+  const [error,fail]=useState('')
   const [cycle,setCycle]=useState('monthly')
   const {busy,submit,feedback}=useAction(api,onSaved)
-  return <Data api={api} paths={['plans','subscription']}>{(plans,current)=>{
+  return <Data api={api} paths={['plans','subscription','billing/provider']}>{(plans,current,provider)=>{
+    const stripe=provider.mode==='stripe_test'
     if(!plans.length)return <section>No active plans are available.</section>
     const features=[...new Set(plans.flatMap(p=>Object.keys(p.terms.advanced_features)))]
     const rows=[
@@ -15,13 +18,22 @@ export default function PlanComparison({api,onSaved,simulateBilling}) {
       ['Template tier',t=>t.template_tier??'Unrestricted'],
       ...features.map(key=>[pretty(key),t=>t.advanced_features[key]?'Included':'—'])
     ]
-    function choose(p,trial) {
+    async function choose(p,trial) {
       const offer={plan_id:p.id,plan_version:p.current_version}
       if(trial)return submit('subscription/trial','POST',offer,'Start the '+p.terms.trial_days+' day trial of '+p.name+'?')
       const reduced=metrics.filter(([, ,key])=>current&&p.terms[key]!=null&&
         (current.terms[key]==null||current.terms[key]>p.terms[key])).map(([,name])=>name)
       const warning=reduced.length?' Lower limits for '+reduced.join(', ')+'. Existing records will be kept.':''
-      if(simulateBilling && Number(p.terms[cycle+'_price'])>0) {
+      if(stripe&&Number(p.terms[cycle+'_price'])>0){
+        if(!await confirmAction('Open Stripe test checkout for '+p.name+'?'+warning))return
+        try{
+          const result=await api('billing/checkout','POST',{...offer,billing_cycle:cycle,expected_revision:current?.revision??0})
+          if(!result.url?.startsWith('https://checkout.stripe.com/'))throw Error('Unexpected checkout address')
+          window.location.assign(result.url)
+        }catch(e){fail(e.message)}
+        return
+      }
+      if(!stripe && simulateBilling && Number(p.terms[cycle+'_price'])>0) {
         const data={...offer,billing_cycle:cycle,expected_revision:current?.revision??0,outcome}
         const signature=JSON.stringify(data)
         if(attempt.current.signature!==signature)attempt.current={signature,key:crypto.randomUUID()}
@@ -34,7 +46,8 @@ export default function PlanComparison({api,onSaved,simulateBilling}) {
     return <section><div className="sub-actions"><h2>Compare plans</h2>
       {['monthly','yearly'].map(c=><button key={c} aria-pressed={cycle===c} onClick={()=>setCycle(c)}>{pretty(c)}</button>)}
     </div>
-    {simulateBilling?<label>Simulated checkout (no charge) <select value={outcome} disabled={busy}
+    {error&&<p role="alert">{error}</p>}
+    {stripe?<p>Stripe test checkout · No real charges</p>:simulateBilling?<label>Simulated checkout (no charge) <select value={outcome} disabled={busy}
       onChange={e=>setOutcome(e.target.value)}><option value="success">Success</option>
       <option value="failure">Failure</option></select></label>:
       <p>Paid changes require verified payment. A plan change starts a new billing period.</p>}{feedback}

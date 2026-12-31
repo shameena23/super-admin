@@ -17,7 +17,7 @@ export default function OverviewTab({dashboard:d,employees,groups,invitations,go
     <section><h2>{c.name}</h2><p>{c.description}</p>{[c.email,c.address].filter(Boolean).join(' · ')}</section>
     <div className="stats">{cards.map(([label,count,target])=>{
       const invites=target==='invitations'
-      const total=invites?invitations.length:d.employees
+      const total=invites?(d.invitation_count??invitations.length):d.employees
       const part=invites?d.pending:d.active
       return <button key={label} onClick={()=>go(target)}>
         <Icon name={target}/><span>{label}</span><strong>{count}</strong>
@@ -27,8 +27,8 @@ export default function OverviewTab({dashboard:d,employees,groups,invitations,go
         </>}</div>
       </button>
     })}</div>
-    <div className="grid"><section><h3>Connected apps · Mock</h3>Inventory, Orders</section>
-      <section><h3>Subscription · Mock</h3>Business · Monthly</section></div>
+    <div className="grid"><section><h3>Business operations</h3><button className="plain" onClick={()=>go('business')}>Explore approved APIs</button></section>
+      <section><h3>Account usage</h3><a href="/subscriptions/usage">Review plan limits</a></section></div>
     <h3>Recent administrative activity</h3>
     <MonitoringTab employees={employees} groups={groups} recent/>
   </>

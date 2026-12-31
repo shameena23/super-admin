@@ -1,3 +1,4 @@
+import {confirmAction} from './WorkspaceTools'
 import React, {useState} from 'react'
 
 export function Field({label,value,set,...props}) {
@@ -18,8 +19,8 @@ export function Select({label,value,set,options}) {
 
 export function Table({heads,rows}) {
   return rows.length ? <div className="scroll"><table><thead><tr>{heads.map(h=><th key={h}>{h}</th>)}</tr></thead>
-    <tbody>{rows.map(([key,...cells])=><tr key={key}>{cells.map((cell,i)=><td key={i}>{cell}</td>)}</tr>)}</tbody>
-  </table></div> : <p>No matching records.</p>
+    <tbody>{rows.map(([key,...cells])=><tr key={key}>{cells.map((cell,i)=><td key={i} data-label={heads[i]}>{cell}</td>)}</tr>)}</tbody>
+  </table></div> : <p className="workspace-empty">No matching records. Try another search or clear your filters.</p>
 }
 
 function toggle(list,id) {
@@ -50,6 +51,6 @@ export const names=(groups,item)=>groups.filter(g=>item.groups.includes(g.id)).m
 export const status=value=><span className={'tag '+value}>{value}</span>
 export const search=(value,set)=><Field label="Search" type="search" value={value} set={set}/>
 
-export function remove(save,path,message) {
-  if (window.confirm(message)) save(path,'DELETE',undefined,true)
+export async function remove(save,path,message) {
+  if (await confirmAction(message)) save(path,'DELETE',undefined,true)
 }
