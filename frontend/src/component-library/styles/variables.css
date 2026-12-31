@@ -1,0 +1,97 @@
+/*
+ * Component library theme variables.
+ * Everything is scoped under .cl-root, so nothing leaks into the host app.
+ * Dark is the default and matches the values in frontend/src/index.css.
+ */
+.cl-root {
+  /* Surfaces */
+  --cl-bg: #060b19;
+  --cl-surface: rgba(15, 23, 42, 0.78);
+  --cl-surface-2: rgba(24, 36, 63, 0.85);
+  --cl-surface-solid: #0f172a; /* modals, drawers, tooltips */
+  --cl-border: rgba(56, 189, 248, 0.18);
+
+  /* Text */
+  --cl-text: #f1f5f9;
+  --cl-muted: #94a3b8;
+
+  /* Status and brand */
+  --cl-primary: #0ea5e9;
+  --cl-primary-hover: #0284c7;
+  --cl-on-primary: #04111f; /* text on a primary background */
+  --cl-success: #10b981;
+  --cl-warning: #f59e0b;
+  --cl-danger: #ef4444;
+
+  /* Chart palette */
+  --cl-chart-1: #0ea5e9;
+  --cl-chart-2: #f59e0b;
+  --cl-chart-3: #10b981;
+  --cl-chart-4: #a855f7;
+  --cl-chart-5: #ef4444;
+  --cl-chart-6: #22d3ee;
+  --cl-chart-7: #ec4899;
+  --cl-chart-8: #84cc16;
+
+  /* Spacing */
+  --cl-space-1: 4px;
+  --cl-space-2: 8px;
+  --cl-space-3: 12px;
+  --cl-space-4: 16px;
+  --cl-space-5: 24px;
+  --cl-space-6: 32px;
+
+  /* Radius */
+  --cl-radius-sm: 8px;
+  --cl-radius: 12px;
+  --cl-radius-pill: 999px;
+
+  /* Font sizes */
+  --cl-font-xs: 11px;
+  --cl-font-sm: 12px;
+  --cl-font-md: 14px;
+  --cl-font-lg: 18px;
+  --cl-font-xl: 24px;
+  --cl-font-2xl: 32px;
+
+  /* Shadow */
+  --cl-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+
+  color-scheme: dark;
+  color: var(--cl-text);
+  font-family: Inter, system-ui, -apple-system, sans-serif;
+  font-size: var(--cl-font-md);
+  line-height: 1.5;
+  box-sizing: border-box;
+}
+
+.cl-root[data-cl-theme="light"] {
+  --cl-bg: #f8fafc;
+  --cl-surface: #ffffff;
+  --cl-surface-2: #f1f5f9;
+  --cl-surface-solid: #ffffff;
+  --cl-border: #cbd5e1;
+
+  --cl-text: #0f172a;
+  --cl-muted: #475569;
+
+  --cl-primary: #0369a1;
+  --cl-primary-hover: #075985;
+  --cl-on-primary: #ffffff;
+  --cl-success: #047857;
+  --cl-warning: #b45309;
+  --cl-danger: #b91c1c;
+
+  --cl-chart-1: #0369a1;
+  --cl-chart-2: #b45309;
+  --cl-chart-3: #047857;
+  --cl-chart-4: #7e22ce;
+  --cl-chart-5: #b91c1c;
+  --cl-chart-6: #0e7490;
+  --cl-chart-7: #be185d;
+  --cl-chart-8: #4d7c0f;
+
+  --cl-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+
+  color-scheme: light;
+}

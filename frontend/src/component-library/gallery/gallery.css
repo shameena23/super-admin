@@ -1,0 +1,48 @@
+/* Gallery page. All selectors start with .cl- so nothing leaks into the host app. */
+.cl-root.cl-gallery { min-height: 100vh; padding: var(--cl-space-4); background: var(--cl-bg); }
+.cl-root .cl-gallery__header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--cl-space-3); }
+.cl-root .cl-gallery__title { margin: 0; font-size: var(--cl-font-xl); }
+.cl-root .cl-gallery__name { margin: 0; font-size: var(--cl-font-lg); }
+.cl-root .cl-gallery__heading { margin: 0 0 var(--cl-space-2); font-size: var(--cl-font-md); }
+.cl-root .cl-gallery__muted { margin: 0; color: var(--cl-muted); font-size: var(--cl-font-sm); }
+.cl-root .cl-gallery__controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--cl-space-3); }
+.cl-root .cl-gallery__controls label { display: flex; align-items: center; gap: var(--cl-space-2); margin: 0; color: var(--cl-muted); }
+.cl-root .cl-gallery__controls select,
+.cl-root .cl-gallery__side input,
+.cl-root .cl-gallery__editor {
+  width: auto;
+  padding: var(--cl-space-2);
+  border: 1px solid var(--cl-border);
+  border-radius: var(--cl-radius-sm);
+  background: var(--cl-surface-solid);
+  color: var(--cl-text);
+  font-size: var(--cl-font-sm);
+}
+.cl-root .cl-gallery__categories { display: flex; flex-wrap: wrap; gap: var(--cl-space-2); margin: var(--cl-space-4) 0; }
+.cl-root .cl-gallery__categories button[aria-pressed="true"] { background: var(--cl-primary); color: var(--cl-on-primary); }
+.cl-root .cl-gallery__body { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: var(--cl-space-4); }
+.cl-root .cl-gallery__side input { width: 100%; }
+.cl-root .cl-gallery__side ul { max-height: 75vh; overflow: auto; margin: var(--cl-space-2) 0 0; padding: 0; list-style: none; }
+.cl-root .cl-gallery__side li button {
+  width: 100%;
+  padding: var(--cl-space-2);
+  border: 0;
+  border-radius: var(--cl-radius-sm);
+  background: none;
+  color: var(--cl-muted);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.cl-root .cl-gallery__side li button[aria-current="true"] { background: var(--cl-surface-2); color: var(--cl-text); font-weight: 600; }
+.cl-root .cl-gallery__detail { display: flex; flex-direction: column; gap: var(--cl-space-3); min-width: 0; }
+.cl-root .cl-gallery__stage { overflow: auto; padding: var(--cl-space-3); border: 1px dashed var(--cl-border); border-radius: var(--cl-radius); }
+.cl-root .cl-gallery__frame { max-width: 100%; overflow: auto; }
+.cl-root .cl-gallery__panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: var(--cl-space-4); }
+.cl-root .cl-gallery__editor { width: 100%; height: 260px; margin-bottom: var(--cl-space-2); font-family: ui-monospace, monospace; }
+.cl-root .cl-gallery__invalid { margin: 0 0 var(--cl-space-2); color: var(--cl-danger); font-size: var(--cl-font-sm); }
+.cl-root .cl-gallery__log { max-height: 260px; overflow: auto; margin: 0; padding-left: var(--cl-space-5); font-size: var(--cl-font-xs); overflow-wrap: anywhere; }
+@media (max-width: 720px) {
+  .cl-root .cl-gallery__body { grid-template-columns: minmax(0, 1fr); }
+  .cl-root .cl-gallery__side ul { max-height: 180px; }
+}

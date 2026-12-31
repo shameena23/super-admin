@@ -1,0 +1,132 @@
+/*
+ * Dynamic form. All selectors start with .cl- so nothing leaks into the host app.
+ * The host styles bare input, select, textarea and label, so those are set again here.
+ */
+.cl-root.cl-form-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cl-space-3);
+  height: 100%;
+  min-width: 0;
+  overflow: auto;
+  padding: var(--cl-space-4);
+  border: 1px solid var(--cl-border);
+  border-radius: var(--cl-radius);
+  background: var(--cl-surface);
+  box-shadow: var(--cl-shadow);
+}
+.cl-root .cl-form__title { margin: 0; font-size: var(--cl-font-md); font-weight: 600; }
+.cl-root .cl-form { display: flex; flex-direction: column; gap: var(--cl-space-4); margin: 0; }
+
+/* At most --cl-form-columns columns; fewer when the container is narrow. */
+.cl-root .cl-form__grid {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(min(100%, max(180px, calc((100% - (var(--cl-form-columns) - 1) * var(--cl-space-3)) / var(--cl-form-columns)))), 1fr)
+  );
+  gap: var(--cl-space-3);
+  align-items: start;
+}
+.cl-root .cl-form__grid[hidden] { display: none; }
+.cl-root .cl-form__cell { min-width: 0; }
+.cl-root .cl-form__cell--wide { grid-column: 1 / -1; }
+
+.cl-root .cl-field { min-width: 0; margin: 0; padding: 0; border: 0; }
+.cl-root .cl-field__label {
+  display: block;
+  margin: 0 0 var(--cl-space-1);
+  padding: 0;
+  color: var(--cl-muted);
+  font-size: var(--cl-font-sm);
+  font-weight: 600;
+}
+.cl-root .cl-field__required,
+.cl-root .cl-field__error { color: var(--cl-danger); }
+.cl-root .cl-field__error { margin: var(--cl-space-1) 0 0; font-size: var(--cl-font-sm); }
+.cl-root .cl-field__control { display: flex; align-items: center; gap: var(--cl-space-2); }
+.cl-root .cl-field__affix { color: var(--cl-muted); font-weight: 600; }
+
+.cl-root .cl-control {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: var(--cl-space-2) var(--cl-space-3);
+  border: 1px solid var(--cl-border);
+  border-radius: var(--cl-radius-sm);
+  background: var(--cl-surface-solid);
+  color: var(--cl-text);
+  font: inherit;
+  font-size: var(--cl-font-sm);
+}
+.cl-root textarea.cl-control { min-height: 90px; resize: vertical; font-family: inherit; }
+.cl-root .cl-control:focus-visible,
+.cl-root .cl-check input:focus-visible { outline: 2px solid var(--cl-primary); outline-offset: 2px; }
+.cl-root .cl-control:disabled,
+.cl-root .cl-check input:disabled { opacity: 0.55; cursor: not-allowed; }
+.cl-root .cl-field--invalid .cl-control { border-color: var(--cl-danger); }
+
+.cl-root .cl-field__options { display: flex; flex-wrap: wrap; gap: var(--cl-space-2) var(--cl-space-4); }
+.cl-root .cl-check {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cl-space-2);
+  margin: 0;
+  color: var(--cl-text);
+  font-size: var(--cl-font-sm);
+  cursor: pointer;
+}
+.cl-root .cl-check input { width: 16px; height: 16px; margin: 0; padding: 0; accent-color: var(--cl-primary); }
+
+.cl-root .cl-check input.cl-toggle {
+  appearance: none;
+  position: relative;
+  width: 36px;
+  height: 20px;
+  border: 1px solid var(--cl-border);
+  border-radius: var(--cl-radius-pill);
+  background: var(--cl-surface-2);
+  cursor: pointer;
+}
+.cl-root .cl-check input.cl-toggle::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--cl-muted);
+  transition: transform 0.15s;
+}
+.cl-root .cl-check input.cl-toggle:checked { background: var(--cl-primary); }
+.cl-root .cl-check input.cl-toggle:checked::after { background: var(--cl-on-primary); transform: translateX(16px); }
+
+.cl-root .cl-form__footer { display: flex; justify-content: flex-end; }
+.cl-root .cl-form__submit { background: var(--cl-primary); color: var(--cl-on-primary); padding: var(--cl-space-2) var(--cl-space-5); }
+.cl-root .cl-form__submit:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* Modal and drawer */
+.cl-root.cl-overlay { position: fixed; inset: 0; z-index: 1000; }
+.cl-root .cl-overlay__backdrop { display: flex; width: 100%; height: 100%; background: rgba(2, 6, 23, 0.65); }
+.cl-root .cl-overlay__panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cl-space-3);
+  overflow: auto;
+  padding: var(--cl-space-5);
+  border: 1px solid var(--cl-border);
+  background: var(--cl-surface-solid);
+  box-shadow: var(--cl-shadow);
+}
+.cl-root.cl-overlay--modal .cl-overlay__panel {
+  width: min(560px, calc(100% - 32px));
+  max-height: calc(100% - 32px);
+  margin: auto;
+  border-radius: var(--cl-radius);
+}
+.cl-root.cl-overlay--drawer .cl-overlay__panel { width: min(420px, 100%); height: 100%; margin-left: auto; }
+.cl-root .cl-overlay__header { display: flex; justify-content: space-between; align-items: center; gap: var(--cl-space-3); }
+.cl-root .cl-overlay__close { font-size: var(--cl-font-lg); line-height: 1; }
+.cl-root .cl-overlay__panel:focus { outline: none; }

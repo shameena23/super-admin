@@ -1,0 +1,1476 @@
+{
+  "version": "1.0.0",
+  "components": [
+    {
+      "type": "kpi.numeric",
+      "name": "Numeric Card",
+      "category": "kpi",
+      "description": "Pick for a single headline count, such as total students or orders today.",
+      "supportedDataTypes": [
+        "number"
+      ],
+      "requiredDataFields": [
+        "value"
+      ],
+      "optionalDataFields": [
+        "previousValue"
+      ],
+      "variants": [
+        "minimal",
+        "icon",
+        "highlighted"
+      ],
+      "defaultSize": {
+        "width": 3,
+        "height": 2
+      },
+      "minSize": {
+        "width": 2,
+        "height": 2
+      },
+      "configurableProperties": [
+        "title",
+        "icon",
+        "color",
+        "prefix",
+        "suffix",
+        "variant",
+        "currency"
+      ],
+      "exampleConfig": {
+        "title": "Total Students",
+        "icon": "🎓",
+        "variant": "icon"
+      }
+    },
+    {
+      "type": "kpi.currency",
+      "name": "Currency Card",
+      "category": "kpi",
+      "description": "Pick for a single money amount, such as revenue or average order value.",
+      "supportedDataTypes": [
+        "number"
+      ],
+      "requiredDataFields": [
+        "value"
+      ],
+      "optionalDataFields": [
+        "previousValue"
+      ],
+      "variants": [
+        "minimal",
+        "icon",
+        "highlighted"
+      ],
+      "defaultSize": {
+        "width": 3,
+        "height": 2
+      },
+      "minSize": {
+        "width": 2,
+        "height": 2
+      },
+      "configurableProperties": [
+        "title",
+        "icon",
+        "color",
+        "prefix",
+        "suffix",
+        "variant",
+        "currency"
+      ],
+      "exampleConfig": {
+        "title": "Revenue",
+        "variant": "highlighted",
+        "currency": "INR"
+      }
+    },
+    {
+      "type": "kpi.percentage",
+      "name": "Percentage Card",
+      "category": "kpi",
+      "description": "Pick for a single rate on a 0 to 100 scale, such as attendance or on-time delivery rate.",
+      "supportedDataTypes": [
+        "number"
+      ],
+      "requiredDataFields": [
+        "value"
+      ],
+      "optionalDataFields": [
+        "previousValue"
+      ],
+      "variants": [
+        "minimal",
+        "icon",
+        "highlighted"
+      ],
+      "defaultSize": {
+        "width": 3,
+        "height": 2
+      },
+      "minSize": {
+        "width": 2,
+        "height": 2
+      },
+      "configurableProperties": [
+        "title",
+        "icon",
+        "color",
+        "prefix",
+        "suffix",
+        "variant"
+      ],
+      "exampleConfig": {
+        "title": "On-time Deliveries",
+        "suffix": "%",
+        "icon": "🛵",
+        "variant": "icon"
+      }
+    },
+    {
+      "type": "kpi.comparison",
+      "name": "Comparison Card",
+      "category": "kpi",
+      "description": "Pick when the current value must be compared with the previous period, with a trend badge.",
+      "supportedDataTypes": [
+        "number"
+      ],
+      "requiredDataFields": [
+        "value",
+        "previousValue"
+      ],
+      "optionalDataFields": [],
+      "variants": [
+        "default",
+        "highlighted"
+      ],
+      "defaultSize": {
+        "width": 3,
+        "height": 2
+      },
+      "minSize": {
+        "width": 3,
+        "height": 2
+      },
+      "configurableProperties": [
+        "title",
+        "icon",
+        "color",
+        "prefix",
+        "suffix",
+        "variant",
+        "currency"
+      ],
+      "exampleConfig": {
+        "title": "Orders vs Last Week",
+        "icon": "📦",
+        "variant": "default"
+      }
+    },
+    {
+      "type": "kpi.sparkline",
+      "name": "Sparkline Card",
+      "category": "kpi",
+      "description": "Pick for a headline value that also needs its recent trend as a mini line.",
+      "supportedDataTypes": [
+        "number",
+        "array"
+      ],
+      "requiredDataFields": [
+        "trend"
+      ],
+      "optionalDataFields": [
+        "value",
+        "previousValue"
+      ],
+      "variants": [
+        "line",
+        "area"
+      ],
+      "defaultSize": {
+        "width": 3,
+        "height": 2
+      },
+      "minSize": {
+        "width": 3,
+        "height": 2
+      },
+      "configurableProperties": [
+        "title",
+        "icon",
+        "color",
+        "prefix",
+        "suffix",
+        "variant",
+        "currency"
+      ],
+      "exampleConfig": {
+        "title": "Daily Food Orders",
+        "color": "#22d3ee",
+        "variant": "area"
+      }
+    },
+    {
+      "type": "kpi.progress",
+      "name": "Progress Card",
+      "category": "kpi",
+      "description": "Pick to show how far a value has moved towards a target, such as fees collected.",
+      "supportedDataTypes": [
+        "number"
+      ],
+      "requiredDataFields": [
+        "value"
+      ],
+      "optionalDataFields": [
+        "target",
+        "max"
+      ],
+      "variants": [
+        "linear",
+        "ring"
+      ],
+      "defaultSize": {
+        "width": 3,
+        "height": 2
+      },
+      "minSize": {
+        "width": 2,
+        "height": 2
+      },
+      "configurableProperties": [
+        "title",
+        "icon",
+        "color",
+        "prefix",
+        "suffix",
+        "variant",
+        "target",
+        "max",
+        "currency"
+      ],
+      "exampleConfig": {
+        "title": "Fees Collected",
+        "target": 500000,
+        "variant": "linear",
+        "currency": "INR"
+      }
+    },
+    {
+      "type": "kpi.gauge",
+      "name": "Gauge Card",
+      "category": "kpi",
+      "description": "Pick for capacity used or percentage of a target, such as warehouse space filled.",
+      "supportedDataTypes": [
+        "number"
+      ],
+      "requiredDataFields": [
+        "value"
+      ],
+      "optionalDataFields": [
+        "max",
+        "target"
+      ],
+      "variants": [
+        "semi",
+        "full"
+      ],
+      "defaultSize": {
+        "width": 3,
+        "height": 3
+      },
+      "minSize": {
+        "width": 2,
+        "height": 2
+      },
+      "configurableProperties": [
+        "title",
+        "icon",
+        "color",
+        "prefix",
+        "suffix",
+        "variant",
+        "target",
+        "max",
+        "currency"
+      ],
+      "exampleConfig": {
+        "title": "Warehouse Capacity",
+        "suffix": " units",
+        "max": 1000,
+        "variant": "semi"
+      }
+    },
+    {
+      "type": "kpi.alert",
+      "name": "Alert Card",
+      "category": "kpi",
+      "description": "Pick when a value needs attention, such as low stock or a crossed limit. Set warningAt and criticalAt, with direction below or above.",
+      "supportedDataTypes": [
+        "number"
+      ],
+      "requiredDataFields": [
+        "value"
+      ],
+      "optionalDataFields": [
+        "target"
+      ],
+      "variants": [
+        "warning",
+        "low-stock",
+        "threshold"
+      ],
+      "defaultSize": {
+        "width": 3,
+        "height": 2
+      },
+      "minSize": {
+        "width": 2,
+        "height": 2
+      },
+      "configurableProperties": [
+        "title",
+        "icon",
+        "color",
+        "prefix",
+        "suffix",
+        "variant",
+        "target",
+        "currency",
+        "warningAt",
+        "criticalAt",
+        "direction"
+      ],
+      "exampleConfig": {
+        "title": "Items Left in Stock",
+        "icon": "📦",
+        "warningAt": 20,
+        "criticalAt": 5,
+        "direction": "below",
+        "variant": "low-stock"
+      }
+    },
+    {
+      "type": "chart.line",
+      "name": "Line Chart",
+      "category": "chart",
+      "description": "Pick to show how one or more numbers change over time.",
+      "supportedDataTypes": [
+        "string",
+        "date",
+        "number"
+      ],
+      "requiredDataFields": [
+        "label",
+        "value"
+      ],
+      "optionalDataFields": [],
+      "variants": [
+        "straight",
+        "smooth"
+      ],
+      "defaultSize": {
+        "width": 6,
+        "height": 4
+      },
+      "minSize": {
+        "width": 4,
+        "height": 3
+      },
+      "configurableProperties": [
+        "chartType",
+        "title",
+        "xField",
+        "yFields",
+        "variant"
+      ],
+      "exampleConfig": {
+        "chartType": "line",
+        "title": "Monthly Admissions",
+        "xField": "month",
+        "yFields": [
+          "admissions"
+        ],
+        "variant": "smooth"
+      }
+    },
+    {
+      "type": "chart.area",
+      "name": "Area Chart",
+      "category": "chart",
+      "description": "Pick for a trend over time where the size of the total matters.",
+      "supportedDataTypes": [
+        "string",
+        "date",
+        "number"
+      ],
+      "requiredDataFields": [
+        "label",
+        "value"
+      ],
+      "optionalDataFields": [],
+      "variants": [
+        "straight",
+        "smooth",
+        "stacked"
+      ],
+      "defaultSize": {
+        "width": 6,
+        "height": 4
+      },
+      "minSize": {
+        "width": 4,
+        "height": 3
+      },
+      "configurableProperties": [
+        "chartType",
+        "title",
+        "xField",
+        "yFields",
+        "variant"
+      ],
+      "exampleConfig": {
+        "chartType": "area",
+        "title": "Revenue Trend",
+        "xField": "date",
+        "yFields": [
+          "revenue"
+        ],
+        "variant": "smooth"
+      }
+    },
+    {
+      "type": "chart.bar",
+      "name": "Vertical Bar Chart",
+      "category": "chart",
+      "description": "Pick to compare one number across a few categories.",
+      "supportedDataTypes": [
+        "string",
+        "date",
+        "number"
+      ],
+      "requiredDataFields": [
+        "label",
+        "value"
+      ],
+      "optionalDataFields": [],
+      "variants": [
+        "default",
+        "rounded"
+      ],
+      "defaultSize": {
+        "width": 6,
+        "height": 4
+      },
+      "minSize": {
+        "width": 4,
+        "height": 3
+      },
+      "configurableProperties": [
+        "chartType",
+        "title",
+        "xField",
+        "yFields",
+        "variant"
+      ],
+      "exampleConfig": {
+        "chartType": "bar",
+        "title": "Students per Department",
+        "xField": "department",
+        "yFields": [
+          "students"
+        ],
+        "variant": "rounded"
+      }
+    },
+    {
+      "type": "chart.bar-horizontal",
+      "name": "Horizontal Bar Chart",
+      "category": "chart",
+      "description": "Pick for rankings or categories with long names.",
+      "supportedDataTypes": [
+        "string",
+        "date",
+        "number"
+      ],
+      "requiredDataFields": [
+        "label",
+        "value"
+      ],
+      "optionalDataFields": [],
+      "variants": [
+        "default",
+        "rounded"
+      ],
+      "defaultSize": {
+        "width": 6,
+        "height": 4
+      },
+      "minSize": {
+        "width": 4,
+        "height": 3
+      },
+      "configurableProperties": [
+        "chartType",
+        "title",
+        "xField",
+        "yFields",
+        "variant"
+      ],
+      "exampleConfig": {
+        "chartType": "bar-horizontal",
+        "title": "Top Restaurants",
+        "xField": "restaurant",
+        "yFields": [
+          "orders"
+        ],
+        "variant": "default"
+      }
+    },
+    {
+      "type": "chart.bar-grouped",
+      "name": "Grouped Bar Chart",
+      "category": "chart",
+      "description": "Pick to compare two or more series side by side in each category. Give two or more yFields.",
+      "supportedDataTypes": [
+        "string",
+        "date",
+        "number"
+      ],
+      "requiredDataFields": [
+        "label",
+        "value"
+      ],
+      "optionalDataFields": [],
+      "variants": [
+        "default",
+        "rounded"
+      ],
+      "defaultSize": {
+        "width": 6,
+        "height": 4
+      },
+      "minSize": {
+        "width": 4,
+        "height": 3
+      },
+      "configurableProperties": [
+        "chartType",
+        "title",
+        "xField",
+        "yFields",
+        "variant"
+      ],
+      "exampleConfig": {
+        "chartType": "bar-grouped",
+        "title": "Stock vs Reorder Level",
+        "xField": "product",
+        "yFields": [
+          "stock",
+          "reorderLevel"
+        ],
+        "variant": "default"
+      }
+    },
+    {
+      "type": "chart.bar-stacked",
+      "name": "Stacked Bar Chart",
+      "category": "chart",
+      "description": "Pick to show each category total and the parts that make it. Give two or more yFields.",
+      "supportedDataTypes": [
+        "string",
+        "date",
+        "number"
+      ],
+      "requiredDataFields": [
+        "label",
+        "value"
+      ],
+      "optionalDataFields": [],
+      "variants": [
+        "default",
+        "percentage"
+      ],
+      "defaultSize": {
+        "width": 6,
+        "height": 4
+      },
+      "minSize": {
+        "width": 4,
+        "height": 3
+      },
+      "configurableProperties": [
+        "chartType",
+        "title",
+        "xField",
+        "yFields",
+        "variant"
+      ],
+      "exampleConfig": {
+        "chartType": "bar-stacked",
+        "title": "Orders by Status",
+        "xField": "day",
+        "yFields": [
+          "delivered",
+          "pending",
+          "cancelled"
+        ],
+        "variant": "default"
+      }
+    },
+    {
+      "type": "chart.pie",
+      "name": "Pie Chart",
+      "category": "chart",
+      "description": "Pick to show each category's share of a whole, with about six categories or fewer.",
+      "supportedDataTypes": [
+        "string",
+        "number"
+      ],
+      "requiredDataFields": [
+        "name",
+        "value"
+      ],
+      "optionalDataFields": [],
+      "variants": [
+        "default",
+        "outside-labels"
+      ],
+      "defaultSize": {
+        "width": 4,
+        "height": 4
+      },
+      "minSize": {
+        "width": 3,
+        "height": 3
+      },
+      "configurableProperties": [
+        "chartType",
+        "title",
+        "nameField",
+        "valueField",
+        "variant"
+      ],
+      "exampleConfig": {
+        "chartType": "pie",
+        "title": "Sales by Category",
+        "nameField": "category",
+        "valueField": "sales",
+        "variant": "default"
+      }
+    },
+    {
+      "type": "chart.doughnut",
+      "name": "Doughnut Chart",
+      "category": "chart",
+      "description": "Pick for shares of a whole when a total in the centre is useful.",
+      "supportedDataTypes": [
+        "string",
+        "number"
+      ],
+      "requiredDataFields": [
+        "name",
+        "value"
+      ],
+      "optionalDataFields": [],
+      "variants": [
+        "default",
+        "center-total"
+      ],
+      "defaultSize": {
+        "width": 4,
+        "height": 4
+      },
+      "minSize": {
+        "width": 3,
+        "height": 3
+      },
+      "configurableProperties": [
+        "chartType",
+        "title",
+        "nameField",
+        "valueField",
+        "variant"
+      ],
+      "exampleConfig": {
+        "chartType": "doughnut",
+        "title": "Delivery Status",
+        "nameField": "status",
+        "valueField": "count",
+        "variant": "center-total"
+      }
+    },
+    {
+      "type": "chart.scatter",
+      "name": "Scatter Chart",
+      "category": "chart",
+      "description": "Pick to see the relationship between two numbers across many records.",
+      "supportedDataTypes": [
+        "number",
+        "string"
+      ],
+      "requiredDataFields": [
+        "x",
+        "y"
+      ],
+      "optionalDataFields": [
+        "name"
+      ],
+      "variants": [
+        "default"
+      ],
+      "defaultSize": {
+        "width": 6,
+        "height": 4
+      },
+      "minSize": {
+        "width": 4,
+        "height": 3
+      },
+      "configurableProperties": [
+        "chartType",
+        "title",
+        "xField",
+        "yFields",
+        "variant",
+        "nameField"
+      ],
+      "exampleConfig": {
+        "chartType": "scatter",
+        "title": "Attendance vs Marks",
+        "xField": "attendance",
+        "yFields": [
+          "marks"
+        ],
+        "nameField": "student",
+        "variant": "default"
+      }
+    },
+    {
+      "type": "chart.funnel",
+      "name": "Funnel Chart",
+      "category": "chart",
+      "description": "Pick to show drop-off between ordered stages, such as visit, cart, checkout and paid.",
+      "supportedDataTypes": [
+        "string",
+        "number"
+      ],
+      "requiredDataFields": [
+        "name",
+        "value"
+      ],
+      "optionalDataFields": [],
+      "variants": [
+        "descending",
+        "ascending"
+      ],
+      "defaultSize": {
+        "width": 4,
+        "height": 4
+      },
+      "minSize": {
+        "width": 3,
+        "height": 3
+      },
+      "configurableProperties": [
+        "chartType",
+        "title",
+        "nameField",
+        "valueField",
+        "variant"
+      ],
+      "exampleConfig": {
+        "chartType": "funnel",
+        "title": "Checkout Funnel",
+        "nameField": "stage",
+        "valueField": "users",
+        "variant": "descending"
+      }
+    },
+    {
+      "type": "chart.radar",
+      "name": "Radar Chart",
+      "category": "chart",
+      "description": "Pick to compare a few items over three or more measures. Each row is one measure.",
+      "supportedDataTypes": [
+        "string",
+        "number"
+      ],
+      "requiredDataFields": [
+        "label",
+        "value"
+      ],
+      "optionalDataFields": [],
+      "variants": [
+        "polygon",
+        "circle"
+      ],
+      "defaultSize": {
+        "width": 4,
+        "height": 4
+      },
+      "minSize": {
+        "width": 3,
+        "height": 3
+      },
+      "configurableProperties": [
+        "chartType",
+        "title",
+        "xField",
+        "yFields",
+        "variant",
+        "max"
+      ],
+      "exampleConfig": {
+        "chartType": "radar",
+        "title": "Restaurant Scorecard",
+        "xField": "measure",
+        "yFields": [
+          "spiceGarden",
+          "dosaHub"
+        ],
+        "variant": "polygon",
+        "max": 10
+      }
+    },
+    {
+      "type": "chart.heatmap",
+      "name": "Heatmap",
+      "category": "chart",
+      "description": "Pick to show intensity across two category axes, such as orders by day and hour.",
+      "supportedDataTypes": [
+        "string",
+        "number"
+      ],
+      "requiredDataFields": [
+        "x",
+        "y",
+        "value"
+      ],
+      "optionalDataFields": [],
+      "variants": [
+        "default"
+      ],
+      "defaultSize": {
+        "width": 8,
+        "height": 4
+      },
+      "minSize": {
+        "width": 6,
+        "height": 3
+      },
+      "configurableProperties": [
+        "chartType",
+        "title",
+        "xField",
+        "yField",
+        "valueField",
+        "variant"
+      ],
+      "exampleConfig": {
+        "chartType": "heatmap",
+        "title": "Orders by Day and Hour",
+        "xField": "hour",
+        "yField": "day",
+        "valueField": "orders",
+        "variant": "default"
+      }
+    },
+    {
+      "type": "chart.gauge",
+      "name": "Gauge Chart",
+      "category": "chart",
+      "description": "Pick for one value against a maximum, drawn as a large dial.",
+      "supportedDataTypes": [
+        "number"
+      ],
+      "requiredDataFields": [
+        "value"
+      ],
+      "optionalDataFields": [
+        "max"
+      ],
+      "variants": [
+        "default",
+        "progress"
+      ],
+      "defaultSize": {
+        "width": 4,
+        "height": 4
+      },
+      "minSize": {
+        "width": 3,
+        "height": 3
+      },
+      "configurableProperties": [
+        "chartType",
+        "title",
+        "max",
+        "variant"
+      ],
+      "exampleConfig": {
+        "chartType": "gauge",
+        "title": "Seats Filled",
+        "max": 600,
+        "variant": "progress"
+      }
+    },
+    {
+      "type": "table.standard",
+      "name": "Data Table",
+      "category": "data-view",
+      "description": "Pick for many records with several columns that users search, filter, sort or act on.",
+      "supportedDataTypes": [
+        "string",
+        "number",
+        "date",
+        "boolean",
+        "url"
+      ],
+      "requiredDataFields": [
+        "id"
+      ],
+      "optionalDataFields": [],
+      "variants": [
+        "standard",
+        "compact",
+        "striped"
+      ],
+      "defaultSize": {
+        "width": 12,
+        "height": 6
+      },
+      "minSize": {
+        "width": 6,
+        "height": 4
+      },
+      "configurableProperties": [
+        "title",
+        "columns",
+        "pageSize",
+        "searchable",
+        "rowActions",
+        "sort",
+        "variant"
+      ],
+      "exampleConfig": {
+        "title": "Recent Orders",
+        "columns": [
+          {
+            "key": "orderNo",
+            "label": "Order",
+            "type": "text",
+            "visible": true,
+            "sortable": true,
+            "filterable": false
+          },
+          {
+            "key": "amount",
+            "label": "Amount",
+            "type": "currency",
+            "visible": true,
+            "sortable": true,
+            "filterable": false
+          },
+          {
+            "key": "status",
+            "label": "Status",
+            "type": "badge",
+            "visible": true,
+            "sortable": true,
+            "filterable": true
+          }
+        ],
+        "pageSize": 10,
+        "searchable": true,
+        "rowActions": [
+          "view",
+          "edit",
+          "delete"
+        ],
+        "variant": "standard",
+        "sort": {
+          "key": "amount",
+          "direction": "desc"
+        }
+      }
+    },
+    {
+      "type": "view.card-grid",
+      "name": "Card Grid",
+      "category": "data-view",
+      "description": "Pick for records that are easier to scan as cards, especially with images, such as products.",
+      "supportedDataTypes": [
+        "string",
+        "number",
+        "date",
+        "url"
+      ],
+      "requiredDataFields": [
+        "id",
+        "title"
+      ],
+      "optionalDataFields": [
+        "subtitle",
+        "image",
+        "badge",
+        "date"
+      ],
+      "variants": [
+        "default",
+        "compact"
+      ],
+      "defaultSize": {
+        "width": 12,
+        "height": 5
+      },
+      "minSize": {
+        "width": 4,
+        "height": 4
+      },
+      "configurableProperties": [
+        "title",
+        "fields",
+        "variant",
+        "clickable"
+      ],
+      "exampleConfig": {
+        "title": "Products",
+        "fields": {
+          "title": "productName",
+          "subtitle": "category",
+          "image": "photo",
+          "badge": "stockStatus"
+        },
+        "variant": "default"
+      }
+    },
+    {
+      "type": "view.timeline",
+      "name": "Activity Timeline",
+      "category": "data-view",
+      "description": "Pick for events in time order, such as delivery updates or stock movements.",
+      "supportedDataTypes": [
+        "string",
+        "number",
+        "date",
+        "url"
+      ],
+      "requiredDataFields": [
+        "id",
+        "title",
+        "date"
+      ],
+      "optionalDataFields": [
+        "subtitle",
+        "image",
+        "badge"
+      ],
+      "variants": [
+        "default",
+        "compact"
+      ],
+      "defaultSize": {
+        "width": 4,
+        "height": 6
+      },
+      "minSize": {
+        "width": 3,
+        "height": 4
+      },
+      "configurableProperties": [
+        "title",
+        "fields",
+        "variant",
+        "clickable",
+        "order"
+      ],
+      "exampleConfig": {
+        "title": "Delivery Updates",
+        "fields": {
+          "title": "event",
+          "subtitle": "rider",
+          "date": "time",
+          "badge": "status"
+        },
+        "variant": "default",
+        "order": "desc"
+      }
+    },
+    {
+      "type": "view.list",
+      "name": "List View",
+      "category": "data-view",
+      "description": "Pick for a short, simple list of records in a narrow space.",
+      "supportedDataTypes": [
+        "string",
+        "number",
+        "date",
+        "url"
+      ],
+      "requiredDataFields": [
+        "id",
+        "title"
+      ],
+      "optionalDataFields": [
+        "subtitle",
+        "image",
+        "badge",
+        "date"
+      ],
+      "variants": [
+        "default",
+        "divided"
+      ],
+      "defaultSize": {
+        "width": 4,
+        "height": 5
+      },
+      "minSize": {
+        "width": 3,
+        "height": 3
+      },
+      "configurableProperties": [
+        "title",
+        "fields",
+        "variant",
+        "clickable"
+      ],
+      "exampleConfig": {
+        "title": "Departments",
+        "fields": {
+          "title": "departmentName",
+          "subtitle": "headName",
+          "badge": "status"
+        },
+        "variant": "divided"
+      }
+    },
+    {
+      "type": "form.dynamic",
+      "name": "Dynamic Form",
+      "category": "form",
+      "description": "Pick when users need to create or edit a record.",
+      "supportedDataTypes": [
+        "string",
+        "number",
+        "date",
+        "boolean",
+        "array",
+        "file"
+      ],
+      "requiredDataFields": [],
+      "optionalDataFields": [],
+      "variants": [
+        "single",
+        "multi",
+        "modal",
+        "drawer"
+      ],
+      "defaultSize": {
+        "width": 6,
+        "height": 7
+      },
+      "minSize": {
+        "width": 4,
+        "height": 4
+      },
+      "configurableProperties": [
+        "title",
+        "layout",
+        "columns",
+        "submitLabel",
+        "fields",
+        "disabled",
+        "currency",
+        "open"
+      ],
+      "exampleConfig": {
+        "title": "Add Student",
+        "layout": "multi",
+        "columns": 2,
+        "submitLabel": "Save",
+        "fields": [
+          {
+            "name": "fullName",
+            "label": "Full Name",
+            "type": "text",
+            "placeholder": "Enter name",
+            "required": true
+          },
+          {
+            "name": "department",
+            "label": "Department",
+            "type": "select",
+            "options": [
+              {
+                "label": "CSE",
+                "value": "cse"
+              },
+              {
+                "label": "ECE",
+                "value": "ece"
+              }
+            ],
+            "required": true
+          },
+          {
+            "name": "year",
+            "label": "Year",
+            "type": "number",
+            "min": 1,
+            "max": 4,
+            "defaultValue": 1
+          }
+        ]
+      }
+    },
+    {
+      "type": "ui.status-badge",
+      "name": "Status Badge",
+      "category": "ui",
+      "description": "Pick to show one record's state as a small coloured label.",
+      "supportedDataTypes": [
+        "string"
+      ],
+      "requiredDataFields": [
+        "status"
+      ],
+      "optionalDataFields": [
+        "label"
+      ],
+      "variants": [
+        "neutral",
+        "info",
+        "success",
+        "warning",
+        "danger"
+      ],
+      "defaultSize": {
+        "width": 2,
+        "height": 1
+      },
+      "minSize": {
+        "width": 1,
+        "height": 1
+      },
+      "configurableProperties": [
+        "variant"
+      ],
+      "exampleConfig": {
+        "variant": "success"
+      }
+    },
+    {
+      "type": "ui.alert-banner",
+      "name": "Alert Banner",
+      "category": "ui",
+      "description": "Pick for an important message across a page or section.",
+      "supportedDataTypes": [
+        "string"
+      ],
+      "requiredDataFields": [
+        "message"
+      ],
+      "optionalDataFields": [
+        "title"
+      ],
+      "variants": [
+        "info",
+        "success",
+        "warning",
+        "danger"
+      ],
+      "defaultSize": {
+        "width": 12,
+        "height": 1
+      },
+      "minSize": {
+        "width": 4,
+        "height": 1
+      },
+      "configurableProperties": [
+        "title",
+        "message",
+        "dismissible",
+        "variant"
+      ],
+      "exampleConfig": {
+        "title": "Low Stock",
+        "message": "5 items are below the reorder level.",
+        "dismissible": true,
+        "variant": "warning"
+      }
+    },
+    {
+      "type": "ui.tabs",
+      "name": "Tabs",
+      "category": "ui",
+      "description": "Pick to switch between related views in the same space.",
+      "supportedDataTypes": [
+        "string",
+        "number"
+      ],
+      "requiredDataFields": [
+        "id",
+        "label"
+      ],
+      "optionalDataFields": [
+        "badge"
+      ],
+      "variants": [
+        "underline",
+        "pills"
+      ],
+      "defaultSize": {
+        "width": 12,
+        "height": 1
+      },
+      "minSize": {
+        "width": 4,
+        "height": 1
+      },
+      "configurableProperties": [
+        "activeId",
+        "variant"
+      ],
+      "exampleConfig": {
+        "activeId": "orders",
+        "variant": "pills"
+      }
+    },
+    {
+      "type": "ui.loading-skeleton",
+      "name": "Loading Skeleton",
+      "category": "ui",
+      "description": "Pick as a placeholder while content is loading.",
+      "supportedDataTypes": [],
+      "requiredDataFields": [],
+      "optionalDataFields": [],
+      "variants": [
+        "text",
+        "card",
+        "table",
+        "chart"
+      ],
+      "defaultSize": {
+        "width": 4,
+        "height": 3
+      },
+      "minSize": {
+        "width": 2,
+        "height": 1
+      },
+      "configurableProperties": [
+        "lines",
+        "variant"
+      ],
+      "exampleConfig": {
+        "lines": 4,
+        "variant": "card"
+      }
+    },
+    {
+      "type": "ui.empty-state",
+      "name": "Empty State",
+      "category": "ui",
+      "description": "Pick when a section has no data yet.",
+      "supportedDataTypes": [
+        "string"
+      ],
+      "requiredDataFields": [],
+      "optionalDataFields": [],
+      "variants": [
+        "default",
+        "compact"
+      ],
+      "defaultSize": {
+        "width": 4,
+        "height": 3
+      },
+      "minSize": {
+        "width": 3,
+        "height": 3
+      },
+      "configurableProperties": [
+        "title",
+        "message",
+        "icon",
+        "actionLabel",
+        "variant"
+      ],
+      "exampleConfig": {
+        "title": "No orders yet",
+        "message": "New orders will appear here.",
+        "icon": "🛒",
+        "actionLabel": "Refresh",
+        "variant": "default"
+      }
+    },
+    {
+      "type": "ui.error-state",
+      "name": "Error State",
+      "category": "ui",
+      "description": "Pick when a section failed to load and the user may retry.",
+      "supportedDataTypes": [
+        "string"
+      ],
+      "requiredDataFields": [],
+      "optionalDataFields": [],
+      "variants": [
+        "default",
+        "compact"
+      ],
+      "defaultSize": {
+        "width": 4,
+        "height": 3
+      },
+      "minSize": {
+        "width": 3,
+        "height": 3
+      },
+      "configurableProperties": [
+        "title",
+        "message",
+        "retryLabel",
+        "variant"
+      ],
+      "exampleConfig": {
+        "title": "Could not load stock",
+        "message": "Please try again.",
+        "retryLabel": "Retry",
+        "variant": "default"
+      }
+    },
+    {
+      "type": "ui.section-container",
+      "name": "Section Container",
+      "category": "ui",
+      "description": "Pick to group related components under one heading.",
+      "supportedDataTypes": [],
+      "requiredDataFields": [],
+      "optionalDataFields": [],
+      "variants": [
+        "plain",
+        "bordered"
+      ],
+      "defaultSize": {
+        "width": 12,
+        "height": 4
+      },
+      "minSize": {
+        "width": 4,
+        "height": 2
+      },
+      "configurableProperties": [
+        "title",
+        "subtitle",
+        "variant"
+      ],
+      "exampleConfig": {
+        "title": "Department Overview",
+        "subtitle": "Current academic year",
+        "variant": "bordered"
+      }
+    }
+  ]
+}

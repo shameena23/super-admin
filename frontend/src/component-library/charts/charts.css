@@ -1,0 +1,25 @@
+/* Chart widget. All selectors start with .cl- so nothing leaks into the host app. */
+
+.cl-root.cl-chart {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cl-space-2);
+  height: 100%;
+  min-width: 0;
+  padding: var(--cl-space-4);
+  border: 1px solid var(--cl-border);
+  border-radius: var(--cl-radius);
+  background: var(--cl-surface);
+  box-shadow: var(--cl-shadow);
+}
+
+.cl-root .cl-chart__title { margin: 0; font-size: var(--cl-font-md); font-weight: 600; }
+
+/* Fills the space it is given, with a usable minimum in auto-height layouts. */
+.cl-root .cl-chart__canvas {
+  flex: 1 1 0;
+  width: 100%;
+  min-width: 0;
+  min-height: 180px;
+  overflow: hidden;
+}

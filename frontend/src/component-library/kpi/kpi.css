@@ -1,0 +1,76 @@
+/* KPI cards. All selectors start with .cl- so nothing leaks into the host app. */
+
+.cl-root.cl-kpi {
+  --cl-kpi-accent: var(--cl-primary);
+  display: flex;
+  flex-direction: column;
+  gap: var(--cl-space-2);
+  height: 100%;
+  min-width: 0;
+  padding: var(--cl-space-4);
+  border: 1px solid var(--cl-border);
+  border-radius: var(--cl-radius);
+  background: var(--cl-surface);
+  box-shadow: var(--cl-shadow);
+}
+.cl-root.cl-kpi--highlighted {
+  border-color: var(--cl-kpi-accent);
+  border-top-width: 4px;
+}
+
+.cl-root .cl-kpi__header { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--cl-space-2); }
+.cl-root .cl-kpi__title { color: var(--cl-muted); font-size: var(--cl-font-sm); font-weight: 600; }
+.cl-root .cl-kpi__icon { font-size: var(--cl-font-lg); color: var(--cl-kpi-accent); }
+.cl-root .cl-kpi__value {
+  font-size: var(--cl-font-xl);
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.cl-root .cl-kpi__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cl-space-2);
+  color: var(--cl-muted);
+  font-size: var(--cl-font-sm);
+}
+
+.cl-root .cl-trend { font-weight: 600; }
+.cl-root .cl-trend--up { color: var(--cl-success); }
+.cl-root .cl-trend--down { color: var(--cl-danger); }
+.cl-root .cl-trend--flat { color: var(--cl-muted); }
+
+.cl-root .cl-kpi__sparkline { width: 100%; height: 48px; }
+.cl-root .cl-kpi__gauge { width: 100%; height: 130px; }
+
+.cl-root .cl-meter { height: 10px; overflow: hidden; border-radius: var(--cl-radius-pill); background: var(--cl-border); }
+.cl-root .cl-meter__fill { height: 100%; border-radius: var(--cl-radius-pill); background: var(--cl-kpi-accent); }
+
+.cl-root .cl-ring {
+  display: grid;
+  place-items: center;
+  align-self: center;
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+}
+.cl-root .cl-ring__hole {
+  display: grid;
+  place-items: center;
+  width: 86px;
+  height: 86px;
+  border-radius: 50%;
+  background: var(--cl-surface-solid);
+  font-size: var(--cl-font-lg);
+  font-weight: 700;
+}
+
+.cl-root.cl-alert--ok { --cl-kpi-accent: var(--cl-success); }
+.cl-root.cl-alert--warning { --cl-kpi-accent: var(--cl-warning); }
+.cl-root.cl-alert--critical { --cl-kpi-accent: var(--cl-danger); }
+.cl-root.cl-alert--unset { --cl-kpi-accent: var(--cl-muted); }
+.cl-root.cl-alert--ok,
+.cl-root.cl-alert--warning,
+.cl-root.cl-alert--critical { border-left: 4px solid var(--cl-kpi-accent); }
+.cl-root .cl-alert__state { color: var(--cl-kpi-accent); font-weight: 700; }
